@@ -373,4 +373,4 @@ task.md
 walkthrough.md
 
 # commit obj files of models
-!OpenGL-GameEngine/assets/**/*.obj
+!Sandbox/assets/**/*.obj

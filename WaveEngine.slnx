@@ -1,7 +1,7 @@
 <Solution>
   <Configurations>
     <Platform Name="x64" />
-    <Platform Name="x86" />
   </Configurations>
-  <Project Path="OpenGL-GameEngine/OpenGL-GameEngine.vcxproj" Id="58159106-4f9a-4bb6-9ffc-c7ddf6a6dd64" />
+  <Project Path="Sandbox/Sandbox.vcxproj" Id="5004efd3-b6c2-4360-a3bc-ad86cae0e31b" />
+  <Project Path="WaveEngine/WaveEngine.vcxproj" Id="58159106-4f9a-4bb6-9ffc-c7ddf6a6dd64" />
 </Solution>
