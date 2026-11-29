@@ -2,6 +2,6 @@
   <Configurations>
     <Platform Name="x64" />
   </Configurations>
-  <Project Path="Sandbox/Sandbox.vcxproj" Id="5004efd3-b6c2-4360-a3bc-ad86cae0e31b" />
+  <Project Path="Sandbox/Sandbox.vcxproj" Id="5004efd3-b6c2-4360-a3bc-ad86cae0e31b" DefaultStartup="true" />
   <Project Path="WaveEngine/WaveEngine.vcxproj" Id="58159106-4f9a-4bb6-9ffc-c7ddf6a6dd64" />
 </Solution>

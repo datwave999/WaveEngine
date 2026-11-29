@@ -366,6 +366,7 @@ FodyWeavers.xsd
 .agents/
 
 .obsidian
+.vscode
 
 # AI Agent generated artifacts
 implementation_plan.md
