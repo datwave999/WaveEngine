@@ -6,8 +6,7 @@
 #include <unordered_map>
 #include <string>
 
-#include <entt/entt.hpp>
-#include "ECS/Entity.h"
+#include "ECS/Scene.h"
 #include "ECS/Systems/TransformSystem.h"
 #include "ECS/Systems/LightSystem.h"
 #include "ECS/Systems/RenderSystem.h"
@@ -31,7 +30,7 @@ private:
     std::unique_ptr<Camera> camera;
     
     // ECS
-    entt::registry registry;
+    Scene scene;
     TransformSystem transformSystem;
     LightSystem lightSystem;
     RenderSystem renderSystem;

@@ -21,7 +21,7 @@ void PlayState::Initialize() {
     camera = std::make_unique<Camera>(glm::vec3(0.0f, 1.8f, 11.0f));
 
     // 2. Grab AssetManager from Application
-    AssetManager& assets = app->GetAssets();
+    AssetManager& assets = app->GetAssets(); 
 
     // 3. Compile Shaders & pre-warm shaders
     coreShaderHandle = assets.LoadShader("core", "assets/Shaders/core.vert", "assets/Shaders/core.frag");
@@ -73,72 +73,75 @@ void PlayState::Initialize() {
     auto flashLightModel = assets.LoadModel("flashlight", "assets/Models/flashlight/silencer-small.fbx", unlitShaderHandle);
 
     // Set Directional Light, Dim Yellowish Light
-    lightSystem.SetDirectionalLight(glm::normalize(glm::vec3(-0.2f, -1.0f, -0.3f)), glm::vec3(0.35f, 0.34f, 0.30f), 0.40f, 0.15f);
+    scene.SetDirectionalLight(glm::normalize(glm::vec3(-0.2f, -1.0f, -0.3f)), glm::vec3(0.35f, 0.34f, 0.30f), 0.40f, 0.15f);
+    const auto& directionalLight = scene.GetDirectionalLight();
+    lightSystem.SetDirectionalLight(directionalLight.direction, directionalLight.color,
+        directionalLight.diffuseIntensity, directionalLight.ambientIntensity);
 
     // 8. Create Entities
 
         // sponza model
-    entities["sponza"] = Entity(&registry);
+    entities["sponza"] = scene.CreateEntity();
     entities["sponza"].AddComponent<TransformComponent>(glm::vec3(35.6229f, 2.5062f, -65.00175f) * 0.025f, glm::angleAxis(glm::radians(90.0f), glm::vec3(0.0f, 1.0f, 0.0f)), glm::vec3(0.025f));
     entities["sponza"].AddComponent<RenderComponent>(sponzaModel);
 
         // Display Bases (wooden crates)
     const float displayPositions[] = { -3.5f, 0.0f, 3.5f };
     for (int i = 0; i < 3; ++i) {
-        Entity base(&registry);
+        Entity base = scene.CreateEntity();
         base.AddComponent<TransformComponent>(glm::vec3(displayPositions[i], 0.3f, 0.0f), glm::quat(1, 0, 0, 0), glm::vec3(1.8f, 0.6f, 1.8f));
         base.AddComponent<RenderComponent>(baseModel);
     }
         
         // Displayed Entities
-    entities["obamaCube"] = Entity(&registry);
+    entities["obamaCube"] = scene.CreateEntity();
     entities["obamaCube"].AddComponent<TransformComponent>(glm::vec3(0.0f, 1.5f, 0.0f), glm::quat(glm::radians(glm::vec3(15.0f, 0.0f, 10.0f))), glm::vec3(1.0f));
     entities["obamaCube"].AddComponent<RenderComponent>(obamaModel);
 
-    entities["sphere"] = Entity(&registry);
+    entities["sphere"] = scene.CreateEntity();
     entities["sphere"].AddComponent<TransformComponent>(glm::vec3(-3.5f, 1.1f, 0.0f));
     entities["sphere"].AddComponent<RenderComponent>(sphereModel);
 
-    entities["sedan"] = Entity(&registry);
+    entities["sedan"] = scene.CreateEntity();
     entities["sedan"].AddComponent<TransformComponent>(glm::vec3(-3.5f, 0.0f, -5.0f), glm::angleAxis(glm::radians(20.0f), glm::vec3(0.0f, 1.0f, 0.0f)), glm::vec3(1.0f));
     entities["sedan"].AddComponent<RenderComponent>(sedanModel);
 
-    entities["race"] = Entity(&registry);
+    entities["race"] = scene.CreateEntity();
     entities["race"].AddComponent<TransformComponent>(glm::vec3(3.5f, 0.0f, -5.0f), glm::angleAxis(glm::radians(-20.0f), glm::vec3(0.0f, 1.0f, 0.0f)), glm::vec3(1.0f));
     entities["race"].AddComponent<RenderComponent>(raceModel);
 
-    entities["backpack"] = Entity(&registry);
+    entities["backpack"] = scene.CreateEntity();
     entities["backpack"].AddComponent<TransformComponent>(glm::vec3(3.5f, 1.296407f, 0.377251f), glm::quat(1, 0, 0, 0), glm::vec3(0.4f));
     entities["backpack"].AddComponent<RenderComponent>(backpackModel);
 
         // Point Lights
-    entities["blueLight"] = Entity(&registry);
+    entities["blueLight"] = scene.CreateEntity();
     entities["blueLight"].AddComponent<TransformComponent>(glm::vec3(2.0f, 2.0f, 0.0f), glm::quat(1, 0, 0, 0), glm::vec3(0.15f));
     entities["blueLight"].AddComponent<RenderComponent>(blueLightModel);
     entities["blueLight"].AddComponent<PointLightComponent>(blueColour, 16.0f, 3.0f, 0.0f, 1.2f);
 
-    entities["bigLight"] = Entity(&registry);
+    entities["bigLight"] = scene.CreateEntity();
     entities["bigLight"].AddComponent<TransformComponent>(glm::vec3(0.0f, 2.0f, 15.0f), glm::quat(1, 0, 0, 0), glm::vec3(0.35f));
     entities["bigLight"].AddComponent<RenderComponent>(blueLightModel);
     entities["bigLight"].AddComponent<PointLightComponent>(blueColour, 100.0f, 1.0f, 0.0f, 0.8f);
 
-    entities["sedanLight"] = Entity(&registry);
+    entities["sedanLight"] = scene.CreateEntity();
     entities["sedanLight"].AddComponent<TransformComponent>(glm::vec3(-2.78f, 0.8f, -3.03f), glm::quat(1, 0, 0, 0), glm::vec3(0.15f));
     entities["sedanLight"].AddComponent<RenderComponent>(redLightModel);
     entities["sedanLight"].AddComponent<PointLightComponent>(sedanLightColour, 12.0f, 2.2f, 0.0f, 1.0f);
 
-    entities["raceLight"] = Entity(&registry);
+    entities["raceLight"] = scene.CreateEntity();
     entities["raceLight"].AddComponent<TransformComponent>(glm::vec3(2.78f, 0.8f, -3.03f), glm::quat(1, 0, 0, 0), glm::vec3(0.15f));
     entities["raceLight"].AddComponent<RenderComponent>(greenLightModel);
     entities["raceLight"].AddComponent<PointLightComponent>(raceLightColour, 12.0f, 2.2f, 0.0f, 1.0f);
 
-    entities["displayLight"] = Entity(&registry);
+    entities["displayLight"] = scene.CreateEntity();
     entities["displayLight"].AddComponent<TransformComponent>(glm::vec3(0.0f, 1.5f, 1.2f), glm::quat(1, 0, 0, 0), glm::vec3(0.15f));
     entities["displayLight"].AddComponent<RenderComponent>(displayLightModel);
     entities["displayLight"].AddComponent<PointLightComponent>(displayLightColour, 9.0f, 2.0f, 0.0f, 1.0f);
 
         // Rotating Yellow SpotLight
-    entities["flashlight"] = Entity(&registry);
+    entities["flashlight"] = scene.CreateEntity();
     entities["flashlight"].AddComponent<TransformComponent>(glm::vec3(0.0f, 6.0f, -2.0f), glm::quat(glm::radians(glm::vec3(-60.0f, -90.0f, 0.0f))), glm::vec3(0.05f));
     entities["flashlight"].AddComponent<RenderComponent>(flashLightModel);
     entities["flashlight"].AddComponent<SpotLightComponent>(glm::vec3(1.0f, 0.82f, 0.08f), 15.0f, 22.5f, 45.0f, 2.8f, 0.0f, 1.2f);
@@ -177,6 +180,7 @@ void PlayState::Update(float dt) {
     transformSystem.Rotate(flashLightTc, 60.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
 
     // Update Systems
+    auto& registry = scene.GetRegistry();
     transformSystem.Update(registry);
     lightSystem.Update(registry, camera->getPosition());
 
@@ -185,7 +189,7 @@ void PlayState::Update(float dt) {
 }
 
 void PlayState::Render() {
-    renderSystem.Render(registry, app->GetAssets(), camera->getPosition());
+    renderSystem.Render(scene.GetRegistry(), app->GetAssets(), camera->getPosition());
 }
 
 void PlayState::LoadModelFromConsole(uint32_t shaderHandle)
@@ -217,7 +221,7 @@ void PlayState::LoadModelFromConsole(uint32_t shaderHandle)
     // Spawn newly loaded model infront of the camera
     const glm::vec3 position = camera->getPosition() + camera->getFront() * 3.0f;
 
-    Entity object(&registry);
+    Entity object = scene.CreateEntity();
     object.AddComponent<TransformComponent>(position);
     object.AddComponent<RenderComponent>(modelHandle);
 
