@@ -5,7 +5,6 @@
 
 #include "Core/Window.h"
 #include "Core/Input.h" 
-#include "Core/PlayState.h" // To push initial state
 
 
 Application::Application() : lastFrameTime(0.0), frameCount(0), fpsTimer(0.0) {
@@ -21,7 +20,7 @@ bool Application::Initialize() {
     if (glfwRuntime.Initialize() == false) return false;
 
     // 1. Create Window
-    window = std::make_unique<Window>(1920, 1080, "OpenGL Game Engine");
+    window = std::make_unique<Window>(1920, 1080, "WaveEngine");
     if (window->getNativeWindow() == nullptr) {
         std::cout << "Failed to initialize Window!" << std::endl;
         return false;
@@ -39,12 +38,6 @@ bool Application::Initialize() {
     glfwSetMouseButtonCallback(window->getNativeWindow(), Input::mouseButtonCallback);
     glfwSetCursorPosCallback(window->getNativeWindow(), Input::cursorPosCallback); 
     glfwSetScrollCallback(window->getNativeWindow(), Input::mouseWheelCallback);
-
-    // 4. START THE GAME
-    PushState(std::make_unique<PlayState>(this));
-
-    // 5. Set starting time
-    lastFrameTime = glfwGetTime();
 
     return true;
 }
@@ -89,6 +82,7 @@ void Application::Render() {
 
 // --- Main Engine Loop ---
 void Application::Run() {
+    lastFrameTime = glfwGetTime();
     while (!window->shouldClose() && !states.empty()) {
         glfwRuntime.PollEvents();
 
@@ -103,7 +97,7 @@ void Application::Run() {
         frameCount++;
 
         if (fpsTimer >= 1.0) {
-            std::string newTitle = "OpenGL Rendering Engine - FPS: " + std::to_string(frameCount);
+            std::string newTitle = "WaveEngine - FPS: " + std::to_string(frameCount);
             window->setWindowTitle(newTitle.c_str());
             fpsTimer -= 1.0;
             frameCount = 0;

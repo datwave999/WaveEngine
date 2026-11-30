@@ -1,5 +1,5 @@
-#include "Core/PlayState.h"
-#include "Core/PauseState.h" // To push onto stack when we pause
+#include "PlayState.h"
+#include "PauseState.h" // To push onto stack when we pause
 #include "Core/Application.h"
 #include "Core/Window.h"
 #include "Core/Camera.h"
