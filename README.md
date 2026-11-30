@@ -1,6 +1,6 @@
-# OpenGL Game Engine
+# WaveEngine
 
-A custom 3D rendering and game engine project built with **C++20**, **OpenGL**, and **EnTT**. Currently uses features up to OpenGL 3.3.
+A custom 3D rendering and game engine project built with **C++20**, **OpenGL**, and **EnTT**.
 The project is under active development.
 
 ## Showcase 
@@ -47,10 +47,17 @@ It opens a 1920 × 1080 window with a test scene containing procedural shapes, i
 On Windows, install Visual Studio with the Desktop development with C++ workload, the MSVC v145 toolset, and a Windows 10 SDK. The current build requests an OpenGL 4.6 core context, so your GPU and driver need to support it.
 
 1. Clone or download the repository, keeping the dependency headers and libraries under `Linking/`.
-2. Open `OpenGL-GameEngine.slnx` in Visual Studio and select **x64**, then **Debug** or **Release**.
-3. Set **Project Properties → Debugging → Working Directory** to `$(ProjectDir)` so the engine can find `assets/`.
-4. Build the solution and copy `glfw3.dll` and `assimp-vc145-mt.dll` from the project folder beside the generated executable if needed.
-5. Run with **F5** or **Ctrl+F5**.
+2. Open `WaveEngine.slnx` in Visual Studio and select **Debug x64** or **Release x64**.
+3. Build the solution. It builds the static `WaveEngine.lib` and links it into `Sandbox.exe`.
+4. Run **Sandbox** with **F5** or **Ctrl+F5**. Sandbox is the startup project, and its debugger starts in `Sandbox/` so it can find `assets/` and the Assimp DLL.
+
+The `.lib`, `.exe`, and Sandbox `.pdb` go to `bin/x64/Debug/` or `bin/x64/Release/`. Each project's intermediate files go under `bin/x64/int/`, grouped by configuration and project.
+
+### Package a Release Build
+
+Copy `bin/x64/Release/Sandbox.exe`, `Sandbox/assimp-vc145-mt.dll`, and the `Sandbox/assets/` folder into the same folder. Run `Sandbox.exe` with that folder as the working directory. GLFW is linked statically and Assimp is loaded from its DLL.
+
+The target PC needs the x64 Visual C++ Redistributable for Assimp.
 
 ## Controls
 
@@ -88,11 +95,11 @@ The model will spawn **in front of the camera** using the core lighting shader.
 
 ## Architecture Tree
 
-`Application` owns the window, shared `AssetManager`, and state stack. `PlayState` owns the camera, EnTT registry, and ECS systems; entities reference shared resources through asset handles.
+Sandbox's `main.cpp` initializes `Application`, pushes `PlayState`, and runs the engine loop. `Application` owns the window, shared `AssetManager`, and state stack. `PlayState` owns the camera, EnTT registry, and systems it uses to update the demo scene. Entities reference shared resources through asset handles.
 
 ```mermaid
 flowchart TD
-    Main["main.cpp"] --> App["Application"]
+    Main["Sandbox/src/main.cpp"] --> App["Application"]
     App --> Window["Window / OpenGL context"]
     App --> Assets["AssetManager / shared resources"]
     App --> States["State stack"]
@@ -117,23 +124,28 @@ Read the guides in this order for a walkthrough of the engine.
 
 | Guide | Covers |
 | --- | --- |
-| [1. Architecture](OpenGL-GameEngine/docs/1.Architecture.md) | Application lifecycle, window/input, camera, state stack, dynamic model loading, frame order, and resource ownership. |
-| [2. Graphics Pipeline](OpenGL-GameEngine/docs/2.GraphicsPipeline.md) | Render commands, vertex data, UBO layouts, shaders, lighting, and graphics wrappers. |
-| [3. Resources](OpenGL-GameEngine/docs/3.Resources.md) | Asset handles, caching, procedural geometry, Assimp importing, and asset usage examples. |
-| [4. ECS Guide](OpenGL-GameEngine/docs/4.ECS_Guide.md) | Entities, components, systems, views, scene setup, and adding new behavior. |
-| [5. Optimizations](OpenGL-GameEngine/docs/5.Optimizations.md) | Candidate improvements, their tradeoffs, and profiling workloads to evaluate them. |
+| [1. Architecture](docs/1.Architecture.md) | Application lifecycle, window/input, camera, state stack, dynamic model loading, frame order, and resource ownership. |
+| [2. Graphics Pipeline](docs/2.GraphicsPipeline.md) | Render commands, vertex data, UBO layouts, shaders, lighting, and graphics wrappers. |
+| [3. Resources](docs/3.Resources.md) | Asset handles, caching, procedural geometry, Assimp importing, and asset usage examples. |
+| [4. ECS Guide](docs/4.ECS_Guide.md) | Entities, components, systems, views, scene setup, and adding new behavior. |
+| [5. Optimizations](docs/5.Optimizations.md) | Candidate improvements, their tradeoffs, and profiling workloads to evaluate them. |
 
 ## Project Layout
 
 ```text
-OpenGL-GameEngine.slnx
+WaveEngine.slnx
 Linking/                          Dependency headers and libraries
-OpenGL-GameEngine/
-├── assets/                       Shaders, textures, and models
-├── docs/                         Detailed engine documentation
+docs/                             Detailed engine documentation
+WaveEngine/                       Static engine library
 ├── include/                      Core, Graphics, ECS, and Resources headers
 ├── lib/                          GLAD and stb implementation sources
-└── src/                          Engine implementation and main.cpp
+└── src/                          Engine implementation
+Sandbox/                          Demo application
+├── assets/                       Shaders, textures, and models
+├── include/                      PlayState and PauseState headers
+├── src/                          main.cpp, PlayState, and PauseState
+└── assimp-vc145-mt.dll             Assimp runtime DLL
+bin/                              Generated build outputs
 ```
 
 ## Current Limitations and Future Work
@@ -142,7 +154,7 @@ OpenGL-GameEngine/
 - **Future optimizations:** smaller render commands, tracking changed transforms, frustum culling, instancing, and less repeated light processing and GPU data transfer. SSBOs, shader consolidation, and Forward+ rendering are also being considered, with profiling to guide which changes to make first.
 - **Future features:** PBR materials and lighting, HDR rendering with bloom, dynamic shadows, a skybox, and an alternative deferred rendering pipeline.
 
-See the [Optimizations guide](OpenGL-GameEngine/docs/5.Optimizations.md) for the full list.
+See the [Optimizations guide](docs/5.Optimizations.md) for the full list.
 
 ## Learning Resources
 
