@@ -75,11 +75,11 @@
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="src\Core\Camera.cpp" />
     <ClCompile Include="src\Core\Application.cpp" />
     <ClCompile Include="src\Core\Input.cpp" />
     <ClCompile Include="src\Core\Window.cpp" />
     <ClCompile Include="src\ECS\Scene.cpp" />
+    <ClCompile Include="src\ECS\Systems\CameraSystem.cpp" />
     <ClCompile Include="src\ECS\Systems\LightSystem.cpp" />
     <ClCompile Include="src\ECS\Systems\RenderSystem.cpp" />
     <ClCompile Include="src\ECS\Systems\TransformSystem.cpp" />
@@ -93,16 +93,17 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="include\Core\Application.h" />
-    <ClInclude Include="include\Core\Camera.h" />
     <ClInclude Include="include\Core\GlfwRuntime.h" />
     <ClInclude Include="include\Core\Input.h" />
     <ClInclude Include="include\Core\State.h" />
     <ClInclude Include="include\Core\Window.h" />
+    <ClInclude Include="include\ECS\Components\CameraComponent.h" />
     <ClInclude Include="include\ECS\Components\LightComponents.h" />
     <ClInclude Include="include\ECS\Components\RenderComponent.h" />
     <ClInclude Include="include\ECS\Components\TransformComponent.h" />
     <ClInclude Include="include\ECS\Entity.h" />
     <ClInclude Include="include\ECS\Scene.h" />
+    <ClInclude Include="include\ECS\Systems\CameraSystem.h" />
     <ClInclude Include="include\ECS\Systems\LightSystem.h" />
     <ClInclude Include="include\ECS\Systems\RenderSystem.h" />
     <ClInclude Include="include\ECS\Systems\TransformSystem.h" />

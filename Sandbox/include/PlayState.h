@@ -1,17 +1,16 @@
 #pragma once
 
 #include "Core/State.h"
-#include <memory>
 #include <cstdint>
 #include <unordered_map>
 #include <string>
 
 #include "ECS/Scene.h"
+#include "ECS/Systems/CameraSystem.h"
 #include "ECS/Systems/TransformSystem.h"
 #include "ECS/Systems/LightSystem.h"
 #include "ECS/Systems/RenderSystem.h"
 
-class Camera;
 class Shader;
 
 class PlayState : public State {
@@ -26,14 +25,16 @@ public:
     bool isOpaque() const override { return true; }
 
 private:
-    // --- Game Systems ---
-    std::unique_ptr<Camera> camera;
-    
     // ECS
     Scene scene;
+    CameraSystem cameraSystem;
     TransformSystem transformSystem;
     LightSystem lightSystem;
     RenderSystem renderSystem;
+
+    // Fly camera
+    Entity camera;
+    void UpdateFlyCamera(float dt);
 
     // Shaders
     uint32_t coreShaderHandle = INT32_MAX;

@@ -2,14 +2,16 @@
 #include "PauseState.h" // To push onto stack when we pause
 #include "Core/Application.h"
 #include "Core/Window.h"
-#include "Core/Camera.h"
 #include "Core/Input.h"
+#include "ECS/Components/CameraComponent.h"
 #include "ECS/Components/RenderComponent.h"
 #include "ECS/Components/TransformComponent.h"
 #include "ECS/Components/LightComponents.h"
 #include "Resources/StandardMeshes.h"
+#include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <memory>
 
 PlayState::PlayState(Application* app) : State(app) {}
 
@@ -18,7 +20,10 @@ PlayState::~PlayState() {}
 void PlayState::Initialize() {
     // 1. Setup Input & Camera
     glfwSetInputMode(app->GetWindow()->getNativeWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-    camera = std::make_unique<Camera>(glm::vec3(0.0f, 1.8f, 11.0f));
+
+    camera = scene.CreateEntity();
+    camera.AddComponent<TransformComponent>(glm::vec3(0.0f, 1.8f, 11.0f));
+    camera.AddComponent<CameraComponent>();
 
     // 2. Grab AssetManager from Application
     AssetManager& assets = app->GetAssets(); 
@@ -161,8 +166,7 @@ void PlayState::Update(float dt) {
         LoadModelFromConsole(coreShaderHandle);
     }
 
-    // Camera update
-    camera->Update(dt);
+    UpdateFlyCamera(dt);
 
     // --- GAME LOGIC ---
     sceneTime = std::fmod(sceneTime + dt, 2.0f * 3.14159265f / 0.5f);
@@ -182,14 +186,51 @@ void PlayState::Update(float dt) {
     // Update Systems
     auto& registry = scene.GetRegistry();
     transformSystem.Update(registry);
-    lightSystem.Update(registry, camera->getPosition());
-
-    // Upload updated UBO data to camera
-    camera->UpdateUBO(app->GetWindow()->getWidth(), app->GetWindow()->getHeight());
+    lightSystem.Update(registry, camera.GetComponent<TransformComponent>().position);
+    cameraSystem.Update(camera, app->GetWindow()->getWidth(), app->GetWindow()->getHeight());
 }
 
 void PlayState::Render() {
-    renderSystem.Render(scene.GetRegistry(), app->GetAssets(), camera->getPosition());
+    renderSystem.Render(scene.GetRegistry(), app->GetAssets(), camera.GetComponent<TransformComponent>().position);
+}
+
+void PlayState::UpdateFlyCamera(float dt) {
+    auto& transform = camera.GetComponent<TransformComponent>();
+    auto& lens = camera.GetComponent<CameraComponent>();
+
+    constexpr float movementSpeed = 5.0f;
+    constexpr float mouseSensitivity = 0.05f;
+    const glm::vec3 worldUp(0.0f, 1.0f, 0.0f);
+
+    // Keyboard movement
+    const float speedMultiplier = Input::getKeyState(GLFW_KEY_LEFT_SHIFT) ? 3.0f : 1.0f;
+    const float distance = movementSpeed * speedMultiplier * dt;
+    const glm::vec3 forward = transformSystem.GetForward(transform);
+    const glm::vec3 right = transformSystem.GetRight(transform);
+
+    if (Input::getKeyState(GLFW_KEY_W)) transformSystem.Translate(transform, forward * distance);
+    if (Input::getKeyState(GLFW_KEY_S)) transformSystem.Translate(transform, -forward * distance);
+    if (Input::getKeyState(GLFW_KEY_A)) transformSystem.Translate(transform, -right * distance);
+    if (Input::getKeyState(GLFW_KEY_D)) transformSystem.Translate(transform, right * distance);
+    if (Input::getKeyState(GLFW_KEY_SPACE)) transformSystem.Translate(transform, worldUp * distance);
+    if (Input::getKeyState(GLFW_KEY_LEFT_CONTROL)) transformSystem.Translate(transform, -worldUp * distance);
+
+    // Mouse look: yaw about world up and pitch about the camera's local right axis.
+    const double dx = Input::getDX();
+    const double dy = Input::getDY();
+    if (dx != 0.0 || dy != 0.0) {
+        const float currentPitch = std::asin(std::clamp(forward.y, -1.0f, 1.0f));
+        const float pitchLimit = glm::radians(89.0f);
+        const float pitchChange = glm::radians(static_cast<float>(dy) * mouseSensitivity);
+        const float nextPitch = std::clamp(currentPitch + pitchChange, -pitchLimit, pitchLimit);
+
+        const glm::quat yaw = glm::angleAxis(glm::radians(-static_cast<float>(dx) * mouseSensitivity), worldUp);
+        const glm::quat pitch = glm::angleAxis(nextPitch - currentPitch, glm::vec3(1.0f, 0.0f, 0.0f));
+        transformSystem.SetRotation(transform, glm::normalize(yaw * transform.rotation * pitch));
+    }
+
+    // Scroll zoom
+    lens.verticalFov = std::clamp(lens.verticalFov - static_cast<float>(Input::getScrollDY()) * 2.0f, 1.0f, 110.0f);
 }
 
 void PlayState::LoadModelFromConsole(uint32_t shaderHandle)
@@ -218,8 +259,9 @@ void PlayState::LoadModelFromConsole(uint32_t shaderHandle)
 
     if (modelHandle == UINT32_MAX) return;
 
-    // Spawn newly loaded model infront of the camera
-    const glm::vec3 position = camera->getPosition() + camera->getFront() * 3.0f;
+    // Spawn the model in front of the camera.
+    const auto& cameraTransform = camera.GetComponent<TransformComponent>();
+    const glm::vec3 position = cameraTransform.position + transformSystem.GetForward(cameraTransform) * 3.0f;
 
     Entity object = scene.CreateEntity();
     object.AddComponent<TransformComponent>(position);
