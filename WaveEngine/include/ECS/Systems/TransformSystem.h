@@ -5,22 +5,22 @@
 
 class TransformSystem {
 public:
-    void Update(entt::registry& registry);
+    void UpdateScene(entt::registry& registry);
 
     // Transform Mutators
-    void Translate(TransformComponent& t, glm::vec3 offset);
-    void MoveRelative(TransformComponent& t, glm::vec3 offset);
-    void Rotate(TransformComponent& t, float degrees, glm::vec3 axis);
-    void RotateRelative(TransformComponent& t, float degrees, glm::vec3 axis);
+    static void Translate(TransformComponent& t, glm::vec3 offset);
+    static void MoveRelative(TransformComponent& t, glm::vec3 offset);
+    static void Rotate(TransformComponent& t, float degrees, glm::vec3 axis);
+    static void RotateRelative(TransformComponent& t, float degrees, glm::vec3 axis);
 
     // Setters
-    void SetPosition(TransformComponent& t, glm::vec3 newPos);
-    void SetRotation(TransformComponent& t, glm::quat newRotation);
-    void SetRotation(TransformComponent& t, float pitchX, float yawY, float rollZ);
-    void SetScale(TransformComponent& t, glm::vec3 newScale);
+    static void SetPosition(TransformComponent& t, glm::vec3 newPos);
+    static void SetRotation(TransformComponent& t, glm::quat newRotation);
+    static void SetRotation(TransformComponent& t, float pitchX, float yawY, float rollZ);
+    static void SetScale(TransformComponent& t, glm::vec3 newScale);
 
     // Directional Helpers
-    glm::vec3 GetForward(const TransformComponent& t);
-    glm::vec3 GetRight(const TransformComponent& t);
-    glm::vec3 GetUp(const TransformComponent& t);
+    static glm::vec3 GetForward(const TransformComponent& t);
+    static glm::vec3 GetRight(const TransformComponent& t);
+    static glm::vec3 GetUp(const TransformComponent& t);
 };

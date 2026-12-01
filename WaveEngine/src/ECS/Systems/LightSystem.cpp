@@ -4,9 +4,6 @@
 #include <vector>
 
 LightSystem::LightSystem() {
-    lightUBO = std::make_unique<Buffer>(GL_UNIFORM_BUFFER, sizeof(LightUBO), nullptr, GL_DYNAMIC_DRAW);
-    lightUBO->bindBase(1);
-
     SetDirectionalLight(glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(0.0f), 0.0f, 0.0f);
 }
 
@@ -17,7 +14,7 @@ void LightSystem::SetDirectionalLight(glm::vec3 direction, glm::vec3 color, floa
     directionalLight.specular = color;
 }
 
-void LightSystem::Update(entt::registry& registry, glm::vec3 cameraPos)
+void LightSystem::UpdateScene(entt::registry& registry, glm::vec3 cameraPos)
 {
     // Set Direction Light
     uboData.directionalLight = directionalLight;
@@ -120,9 +117,14 @@ void LightSystem::Update(entt::registry& registry, glm::vec3 cameraPos)
         uboData.numSpotLights = 0;
     }
 
-    // Upload to GPU
-    lightUBO->bind();
+}
+
+void LightSystem::UploadScene() {
+    if (!lightUBO) {
+        lightUBO = std::make_unique<Buffer>(GL_UNIFORM_BUFFER, sizeof(LightUBO), nullptr, GL_DYNAMIC_DRAW);
+    }
     lightUBO->updateData(0, sizeof(LightUBO), &uboData);
+    lightUBO->bindBase(1);
     lightUBO->unbind();
 }
 

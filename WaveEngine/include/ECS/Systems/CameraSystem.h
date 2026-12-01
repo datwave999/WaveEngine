@@ -1,5 +1,6 @@
 #pragma once
 
+#include <glm/mat4x4.hpp>
 #include <memory>
 
 class Buffer;
@@ -10,11 +11,14 @@ public:
     CameraSystem();
     ~CameraSystem();
 
-    // Supply the camera and framebuffer for the upcoming draw with an OpenGL context current.
-    void Update(Entity camera, int framebufferWidth, int framebufferHeight);
+    bool UpdateScene(Entity camera, int framebufferWidth, int framebufferHeight);
+    void UploadScene();
 
 private:
-    void InitUBO();
+    struct CameraMatrices {
+        glm::mat4 projection;
+        glm::mat4 view;
+    } matrices;
 
     std::unique_ptr<Buffer> cameraUBO;
 };

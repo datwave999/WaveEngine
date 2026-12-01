@@ -6,7 +6,7 @@
 #include <algorithm>
 #include <vector>
 
-void RenderSystem::Render(entt::registry& registry, AssetManager& assets, glm::vec3 cameraPos) {
+void RenderSystem::RenderScene(entt::registry& registry, AssetManager& assets, glm::vec3 cameraPos) {
 
     renderQueue.clear();
     auto view = registry.view<RenderComponent, TransformComponent>();

@@ -7,13 +7,14 @@
 #include "ECS/Components/RenderComponent.h"
 #include "ECS/Components/TransformComponent.h"
 #include "ECS/Components/LightComponents.h"
+#include "ECS/Systems/TransformSystem.h"
 #include "Resources/StandardMeshes.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <memory>
 
-PlayState::PlayState(Application* app) : State(app) {}
+PlayState::PlayState(Application* app) : State(app), scene(app) {}
 
 PlayState::~PlayState() {}
 
@@ -24,6 +25,7 @@ void PlayState::Initialize() {
     camera = scene.CreateEntity();
     camera.AddComponent<TransformComponent>(glm::vec3(0.0f, 1.8f, 11.0f));
     camera.AddComponent<CameraComponent>();
+    scene.SetActiveCamera(camera);
 
     // 2. Grab AssetManager from Application
     AssetManager& assets = app->GetAssets(); 
@@ -79,9 +81,6 @@ void PlayState::Initialize() {
 
     // Set Directional Light, Dim Yellowish Light
     scene.SetDirectionalLight(glm::normalize(glm::vec3(-0.2f, -1.0f, -0.3f)), glm::vec3(0.35f, 0.34f, 0.30f), 0.40f, 0.15f);
-    const auto& directionalLight = scene.GetDirectionalLight();
-    lightSystem.SetDirectionalLight(directionalLight.direction, directionalLight.color,
-        directionalLight.diffuseIntensity, directionalLight.ambientIntensity);
 
     // 8. Create Entities
 
@@ -174,26 +173,22 @@ void PlayState::Update(float dt) {
     sceneTime = std::fmod(sceneTime + dt, 2.0f * 3.14159265f / 0.5f);
 
     auto& obamaTc = entities["obamaCube"].GetComponent<TransformComponent>();
-    transformSystem.Rotate(obamaTc, 35.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
+    TransformSystem::Rotate(obamaTc, 35.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
     
     auto& blueLightTc = entities["blueLight"].GetComponent<TransformComponent>();
-    transformSystem.SetPosition(blueLightTc, glm::vec3(2.0f * std::cos(sceneTime * 0.5f), 2.0f, 2.0f * std::sin(sceneTime * 0.5f)));
+    TransformSystem::SetPosition(blueLightTc, glm::vec3(2.0f * std::cos(sceneTime * 0.5f), 2.0f, 2.0f * std::sin(sceneTime * 0.5f)));
 
     auto& displayLightTc = entities["displayLight"].GetComponent<TransformComponent>();
-    transformSystem.SetPosition(displayLightTc, glm::vec3(3.5f * std::sin(sceneTime * 0.5f), 1.5f, 1.2f));
+    TransformSystem::SetPosition(displayLightTc, glm::vec3(3.5f * std::sin(sceneTime * 0.5f), 1.5f, 1.2f));
 
     auto& flashLightTc = entities["flashlight"].GetComponent<TransformComponent>();
-    transformSystem.Rotate(flashLightTc, 60.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
+    TransformSystem::Rotate(flashLightTc, 60.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
 
-    // Update Systems
-    auto& registry = scene.GetRegistry();
-    transformSystem.Update(registry);
-    lightSystem.Update(registry, camera.GetComponent<TransformComponent>().position);
-    cameraSystem.Update(camera, app->GetWindow()->getWidth(), app->GetWindow()->getHeight());
+    scene.Update();
 }
 
 void PlayState::Render() {
-    renderSystem.Render(scene.GetRegistry(), app->GetAssets(), camera.GetComponent<TransformComponent>().position);
+    scene.Render();
 }
 
 void PlayState::UpdateFlyCamera(float dt) {
@@ -209,15 +204,15 @@ void PlayState::UpdateFlyCamera(float dt) {
     // Keyboard movement
     const float speedMultiplier = input.keyHeld(GLFW_KEY_LEFT_SHIFT) ? 3.0f : 1.0f;
     const float distance = movementSpeed * speedMultiplier * dt;
-    const glm::vec3 forward = transformSystem.GetForward(transform);
-    const glm::vec3 right = transformSystem.GetRight(transform);
+    const glm::vec3 forward = TransformSystem::GetForward(transform);
+    const glm::vec3 right = TransformSystem::GetRight(transform);
 
-    if (input.keyHeld(GLFW_KEY_W)) transformSystem.Translate(transform, forward * distance);
-    if (input.keyHeld(GLFW_KEY_S)) transformSystem.Translate(transform, -forward * distance);
-    if (input.keyHeld(GLFW_KEY_A)) transformSystem.Translate(transform, -right * distance);
-    if (input.keyHeld(GLFW_KEY_D)) transformSystem.Translate(transform, right * distance);
-    if (input.keyHeld(GLFW_KEY_SPACE)) transformSystem.Translate(transform, worldUp * distance);
-    if (input.keyHeld(GLFW_KEY_LEFT_CONTROL)) transformSystem.Translate(transform, -worldUp * distance);
+    if (input.keyHeld(GLFW_KEY_W)) TransformSystem::Translate(transform, forward * distance);
+    if (input.keyHeld(GLFW_KEY_S)) TransformSystem::Translate(transform, -forward * distance);
+    if (input.keyHeld(GLFW_KEY_A)) TransformSystem::Translate(transform, -right * distance);
+    if (input.keyHeld(GLFW_KEY_D)) TransformSystem::Translate(transform, right * distance);
+    if (input.keyHeld(GLFW_KEY_SPACE)) TransformSystem::Translate(transform, worldUp * distance);
+    if (input.keyHeld(GLFW_KEY_LEFT_CONTROL)) TransformSystem::Translate(transform, -worldUp * distance);
 
     // Mouse look: yaw about world up and pitch about the camera's local right axis.
     const double dx = input.getDX();
@@ -230,7 +225,7 @@ void PlayState::UpdateFlyCamera(float dt) {
 
         const glm::quat yaw = glm::angleAxis(glm::radians(-static_cast<float>(dx) * mouseSensitivity), worldUp);
         const glm::quat pitch = glm::angleAxis(nextPitch - currentPitch, glm::vec3(1.0f, 0.0f, 0.0f));
-        transformSystem.SetRotation(transform, glm::normalize(yaw * transform.rotation * pitch));
+        TransformSystem::SetRotation(transform, glm::normalize(yaw * transform.rotation * pitch));
     }
 
     // Scroll zoom
@@ -265,7 +260,7 @@ void PlayState::LoadModelFromConsole(uint32_t shaderHandle)
 
     // Spawn the model in front of the camera.
     const auto& cameraTransform = camera.GetComponent<TransformComponent>();
-    const glm::vec3 position = cameraTransform.position + transformSystem.GetForward(cameraTransform) * 3.0f;
+    const glm::vec3 position = cameraTransform.position + TransformSystem::GetForward(cameraTransform) * 3.0f;
 
     Entity object = scene.CreateEntity();
     object.AddComponent<TransformComponent>(position);

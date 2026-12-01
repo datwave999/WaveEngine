@@ -6,12 +6,6 @@
 #include <string>
 
 #include "ECS/Scene.h"
-#include "ECS/Systems/CameraSystem.h"
-#include "ECS/Systems/TransformSystem.h"
-#include "ECS/Systems/LightSystem.h"
-#include "ECS/Systems/RenderSystem.h"
-
-class Shader;
 
 class PlayState : public State {
 public:
@@ -27,10 +21,6 @@ public:
 private:
     // ECS
     Scene scene;
-    CameraSystem cameraSystem;
-    TransformSystem transformSystem;
-    LightSystem lightSystem;
-    RenderSystem renderSystem;
 
     // Fly camera
     Entity camera;

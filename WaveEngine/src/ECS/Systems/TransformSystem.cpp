@@ -3,7 +3,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
 
-void TransformSystem::Update(entt::registry& registry) {
+void TransformSystem::UpdateScene(entt::registry& registry) {
     auto view = registry.view<TransformComponent>();
 
     view.each([&](auto entity, auto& tc) {

@@ -1,34 +1,70 @@
 #include "ECS/Scene.h"
+#include "Core/Application.h"
+#include "Core/Window.h"
+#include "ECS/Components/CameraComponent.h"
+#include "ECS/Components/TransformComponent.h"
+
+Scene::Scene(Application* app) : app(app) {}
 
 Entity Scene::CreateEntity() {
     return Entity(&registry);
 }
 
-bool Scene::DestroyEntity(entt::entity entity) {
-    if (!registry.valid(entity)) {
+bool Scene::DestroyEntity(Entity entity) {
+    if (!entity.BelongsTo(registry) || !entity) {
         return false;
     }
 
-    if (activeCamera == entity) {
-        activeCamera = entt::null;
+    const auto id = static_cast<entt::entity>(entity);
+    if (static_cast<entt::entity>(activeCamera) == id) {
+        ClearActiveCamera();
     }
-    registry.destroy(entity);
+
+    registry.destroy(id);
     return true;
 }
 
-bool Scene::SetActiveCamera(entt::entity entity) {
-    if (entity != entt::null && !registry.valid(entity)) {
+bool Scene::SetActiveCamera(Entity camera) {
+
+    if (!camera.BelongsTo(registry) || !camera || !camera.HasComponent<CameraComponent>() || !camera.HasComponent<TransformComponent>()) {
         return false;
     }
 
-    activeCamera = entity;
+    activeCamera = camera;
+    frameReady = false;
     return true;
 }
 
-entt::entity Scene::GetActiveCamera() const {
-    return registry.valid(activeCamera) ? activeCamera : entt::null;
+void Scene::ClearActiveCamera() {
+    activeCamera = {};
+    frameReady = false;
 }
 
 void Scene::SetDirectionalLight(glm::vec3 direction, glm::vec3 color, float diffuseIntensity, float ambientIntensity) {
-    directionalLight = { direction, color, diffuseIntensity, ambientIntensity };
+    lightSystem.SetDirectionalLight(direction, color, diffuseIntensity, ambientIntensity);
+    frameReady = false;
+}
+
+void Scene::Update() {
+    frameReady = false;
+
+    const Window* window = app ? app->GetWindow() : nullptr;
+    if (!window || !window->getNativeWindow()) return;
+
+    transformSystem.UpdateScene(registry);
+    if (!cameraSystem.UpdateScene(activeCamera, window->getWidth(), window->getHeight())) return;
+    lightSystem.UpdateScene(registry, activeCamera.GetComponent<TransformComponent>().position);
+
+    frameReady = true;
+}
+
+void Scene::Render() {
+    if (!frameReady) return;
+
+    const Window* window = app ? app->GetWindow() : nullptr;
+    if (!window || !window->getNativeWindow()) return;
+
+    cameraSystem.UploadScene();
+    lightSystem.UploadScene();
+    renderSystem.RenderScene(registry, app->GetAssets(), activeCamera.GetComponent<TransformComponent>().position);
 }

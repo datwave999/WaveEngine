@@ -33,7 +33,8 @@ public:
         m_Registry->erase<T>(m_EntityHandle);
     }
 
-    operator bool() const { return m_EntityHandle != entt::null; }
+    bool BelongsTo(const entt::registry& registry) const { return m_Registry == &registry; }
+    operator bool() const { return m_Registry && m_Registry->valid(m_EntityHandle); }
     operator uint32_t() const { return (uint32_t)m_EntityHandle; }
     operator entt::entity() const { return m_EntityHandle; }
 

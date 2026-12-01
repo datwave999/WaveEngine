@@ -12,7 +12,7 @@ struct RenderCommand {
 
 class RenderSystem {
 public:
-    void Render(entt::registry& registry, AssetManager& assets, glm::vec3 cameraPos);
+    void RenderScene(entt::registry& registry, AssetManager& assets, glm::vec3 cameraPos);
 
 private:
     std::vector<RenderCommand> renderQueue;

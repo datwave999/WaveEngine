@@ -1,7 +1,13 @@
 #pragma once
 
 #include "ECS/Entity.h"
+#include "ECS/Systems/CameraSystem.h"
+#include "ECS/Systems/LightSystem.h"
+#include "ECS/Systems/RenderSystem.h"
+#include "ECS/Systems/TransformSystem.h"
 #include <glm/vec3.hpp>
+
+class Application;
 
 class Scene {
 public:
@@ -12,7 +18,8 @@ public:
         float ambientIntensity = 0.0f;
     };
 
-    Scene() = default;
+    explicit Scene(Application* app);
+
     // Entity wrappers hold a pointer to this scene's registry.
     Scene(const Scene&) = delete;
     Scene& operator=(const Scene&) = delete;
@@ -20,20 +27,27 @@ public:
     Scene& operator=(Scene&&) = delete;
 
     Entity CreateEntity();
-    bool DestroyEntity(entt::entity entity);
+    bool DestroyEntity(Entity entity);
 
-    // IDs are local to this scene. Pass entt::null to clear the active camera.
-    bool SetActiveCamera(entt::entity entity);
-    entt::entity GetActiveCamera() const;
+    bool SetActiveCamera(Entity camera);
+    void ClearActiveCamera();
+    Entity GetActiveCamera() const { return activeCamera; };
 
     void SetDirectionalLight(glm::vec3 direction, glm::vec3 color, float diffuseIntensity, float ambientIntensity);
-    const DirectionalLightSettings& GetDirectionalLight() const { return directionalLight; }
 
-    entt::registry& GetRegistry() { return registry; }
-    const entt::registry& GetRegistry() const { return registry; }
+    void Update();
+    void Render();
 
 private:
+    Application* app;
+
     entt::registry registry;
-    entt::entity activeCamera{ entt::null };
-    DirectionalLightSettings directionalLight;
+    Entity activeCamera;
+
+    bool frameReady = false;
+
+    CameraSystem cameraSystem;
+    TransformSystem transformSystem;
+    LightSystem lightSystem;
+    RenderSystem renderSystem;
 };

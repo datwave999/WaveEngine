@@ -8,12 +8,14 @@ class LightSystem {
 public:
     LightSystem();
     void SetDirectionalLight(glm::vec3 direction, glm::vec3 color, float diff, float ambient);
-    void Update(entt::registry& registry, glm::vec3 cameraPos);
+
+    void UpdateScene(entt::registry& registry, glm::vec3 cameraPos);
+    void UploadScene();
 
 private:
     std::unique_ptr<Buffer> lightUBO;
-    LightUBO uboData;
-    DirectionalLightComponent directionalLight;
+    LightUBO uboData{};
+    DirectionalLightComponent directionalLight{};
 
     // Caching vectors to avoid per-frame heap allocations
     struct LightSortData {
