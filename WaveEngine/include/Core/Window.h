@@ -26,10 +26,10 @@ public:
 	GLFWwindow* getNativeWindow() const { return window; }
 
 private:
-	GLFWwindow* window = nullptr;
+	GLFWwindow* glfwWindow = nullptr;
 	int width;
 	int height;
 
-	static void framebuffer_size_callback(GLFWwindow* window, int width, int height);
+	static void framebuffer_size_callback(GLFWwindow* glfwWindow, int width, int height);
 };
 

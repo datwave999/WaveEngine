@@ -15,38 +15,38 @@ Window::Window(int widthInt, int heightInt, const char* title) : width(widthInt)
 #endif
 
 	//Creating window
-	window = glfwCreateWindow(width, height, title, NULL, NULL);
-	if (window == nullptr) {
+	glfwWindow = glfwCreateWindow(width, height, title, NULL, NULL);
+	if (glfwWindow == nullptr) {
 		std::cout << "Could not create window." << std::endl;
 		return;
 	}
 
 	// Tie this C++ Window instance to the GLFWwindow (Helps get window* ptr through GLFWwindow*)
-	glfwSetWindowUserPointer(window, this);
+	glfwSetWindowUserPointer(glfwWindow, this);
 
 	// Set this window's context to the current OpenGL context
-	glfwMakeContextCurrent(window);
+	glfwMakeContextCurrent(glfwWindow);
 
 	// Initialize GLAD
 	if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
 		std::cout << "Failed to initialize GLAD" << std::endl;
-		glfwDestroyWindow(window);
-		window = nullptr;
+		glfwDestroyWindow(glfwWindow);
+		glfwWindow = nullptr;
 		return;
 	}
 
 	glViewport(0, 0, width, height);
 
 	// Callback to handle resizing
-	glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+	glfwSetFramebufferSizeCallback(glfwWindow, framebuffer_size_callback);
 }
 
 bool Window::shouldClose() {
-	return glfwWindowShouldClose(window);
+	return glfwWindowShouldClose(glfwWindow);
 }
 
 void Window::swapBuffers() {
-	glfwSwapBuffers(window);
+	glfwSwapBuffers(glfwWindow);
 }
 
 int Window::getWidth() const {
@@ -59,25 +59,25 @@ int Window::getHeight() const {
 
 void Window::setWindowTitle(const char* newTitle)
 {
-	glfwSetWindowTitle(window, newTitle);
+	glfwSetWindowTitle(glfwWindow, newTitle);
 }
 
 
-void Window::framebuffer_size_callback(GLFWwindow* window, int _width, int _height) {
-	glViewport(0, 0, _width, _height);
+void Window::framebuffer_size_callback(GLFWwindow* glfwWindow, int newWidth, int newHeight) {
+	glViewport(0, 0, newWidth, newHeight);
 
 	// get the window ptr (this ptr)
-	Window* myWindow = static_cast<Window*>(glfwGetWindowUserPointer(window));
+	Window* myWindow = static_cast<Window*>(glfwGetWindowUserPointer(glfwWindow));
 
 	// update internal width and height variables
 	if (myWindow != nullptr) {
-		myWindow->width = _width;
-		myWindow->height = _height;
+		myWindow->width = newWidth;
+		myWindow->height = newHeight;
 	}
 }
 
 Window::~Window() {
-	if (window != nullptr) {
-		glfwDestroyWindow(window);
+	if (glfwWindow != nullptr) {
+		glfwDestroyWindow(glfwWindow);
 	}
 }

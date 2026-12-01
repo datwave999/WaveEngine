@@ -6,75 +6,81 @@
 class Input
 {
 public:
+
+	Input();
+
 	/*
 	KEYBOARD
 	*/
 
 	// Key state callback
-	static void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
+	void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
 
 	// accessors
-	static bool getKeyState(int key);
-	static bool getKeyChangeState(int key);
-	static bool keyWentUp(int key);
-	static bool keyWentDown(int key);
+	bool keyHeld(int key) const;
+	bool keyWentUp(int key) const;
+	bool keyWentDown(int key) const;
 
 	/*
 	MOUSE
 	*/
 
-	static void cursorPosCallback(GLFWwindow* window, double _x, double _y);
-	static void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods);
-	static void mouseWheelCallback(GLFWwindow* window, double dx, double dy);
+	void cursorPosCallback(GLFWwindow* window, double _x, double _y);
+	void mouseButtonCallback(GLFWwindow* window, int mouseButton, int action, int mods);
+	void mouseWheelCallback(GLFWwindow* window, double xOffset, double yOffset);
 
-	static double getMouseX();
-	static double getMouseY();
+	double getMouseX() const;
+	double getMouseY() const;
 
-	static double getDX();
-	static double getDY();
+	double getDX() const;
+	double getDY() const;
 
-	static double getScrollDX();
-	static double getScrollDY();
+	double getScrollDX() const;
+	double getScrollDY() const;
 
-	static bool	getButtonState(int button);
-	static bool getButtonChangedState(int button);
-	static bool buttonWentUp(int button);
-	static bool buttonWentDown(int button);
+	bool mouseButtonHeld(int mouseButton) const;
+	bool mouseButtonWentUp(int mouseButton) const;
+	bool mouseButtonWentDown(int mouseButton) const;
 
 	//
-	static void EndFrame();
+	void EndFrame();
 
 private:
 	// Key Counts
 	static constexpr int KEY_COUNT = GLFW_KEY_LAST + 1;
 	static constexpr int MOUSE_BUTTON_COUNT = GLFW_MOUSE_BUTTON_LAST + 1;
 
+	struct ButtonState {
+		bool held = false;
+		bool pressed = false;
+		bool released = false;
+	};
+	static void UpdateButtonState(ButtonState& state, int action);
+
 	/*
 	KEYBOARD
 	*/
 
-	static bool keys[];
-	static bool keysChanged[];
+	ButtonState keys[KEY_COUNT]{};
 
 	/*
 	MOUSE
 	*/
 
-	static double x;
-	static double y;
+	double x = 0.0;
+	double y = 0.0;
 
-	static double lastX;
-	static double lastY;
+	double lastX = 0.0;
+	double lastY = 0.0;
 
-	static double dx;
-	static double dy;
+	double dx = 0.0;
+	double dy = 0.0;
 
-	static double scrollDX;
-	static double scrollDY;
+	double scrollDX = 0.0;
+	double scrollDY = 0.0;
 
-	static bool firstMouse;
+	bool firstMouse = true;
 
-	static bool buttons[];
-	static bool buttonsChanged[];
-}; 
+	ButtonState mouseButtons[MOUSE_BUTTON_COUNT]{};
+};
 

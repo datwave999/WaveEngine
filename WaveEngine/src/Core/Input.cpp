@@ -1,61 +1,60 @@
 #include "Core/Input.h"
 
+Input::Input() = default;
+
 void Input::EndFrame() {
-	// Resets all changed states back to false for the next frame
-	for (int i = 0; i < KEY_COUNT; i++) {
-		keysChanged[i] = false;
+	for (auto& key : keys) {
+		key.pressed = false;
+		key.released = false;
 	}
 
-	for (int i = 0; i < MOUSE_BUTTON_COUNT; i++) {
-		buttonsChanged[i] = false;
+	for (auto& mouseButton : mouseButtons) {
+		mouseButton.pressed = false;
+		mouseButton.released = false;
 	}
 
-	dx = 0;
-	dy = 0;
-	scrollDX = 0;
-	scrollDY = 0;
+	dx = 0.0;
+	dy = 0.0;
+	scrollDX = 0.0;
+	scrollDY = 0.0;
 }
 
+void Input::UpdateButtonState(ButtonState& state, int action) {
+	if (action == GLFW_PRESS && !state.held) {
+		state.held = true;
+		state.pressed = true;
+	}
+	else if (action == GLFW_RELEASE && state.held) {
+		state.held = false;
+		state.released = true;
+	}
+}
 
 /*
 KEYBOARD
 */
 
 
-bool Input::keys[KEY_COUNT] = { 0 };
-bool Input::keysChanged[KEY_COUNT] = { 0 };
-
 // Key state callback
-void Input::keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods) {
-	if (key < 0 || key >= KEY_COUNT) return; //Incase unmapped key is pressed
-
-	if (action != GLFW_RELEASE) {
-		if (!keys[key]) keys[key] = true;
-	} 
-	else {
-		keys[key] = false;
-	}
-
-	if (action != GLFW_REPEAT) keysChanged[key] = true;
+void Input::keyCallback(GLFWwindow*, int key, int, int action, int) {
+	if (key < 0 || key >= KEY_COUNT) return;
+	UpdateButtonState(keys[key], action);
 }
 
 // accessors
-bool Input::getKeyState(int key) {
+bool Input::keyHeld(int key) const {
 	if (key < 0 || key >= KEY_COUNT) return false;
-	return keys[key];
+	return keys[key].held;
 }
 
-bool Input::getKeyChangeState(int key) {
+bool Input::keyWentUp(int key) const {
 	if (key < 0 || key >= KEY_COUNT) return false;
-	return keysChanged[key];
+	return keys[key].released;
 }
 
-bool Input::keyWentUp(int key) {
-	return !getKeyState(key) && getKeyChangeState(key);
-}
-
-bool Input::keyWentDown(int key) {
-	return getKeyState(key) && getKeyChangeState(key);
+bool Input::keyWentDown(int key) const {
+	if (key < 0 || key >= KEY_COUNT) return false;
+	return keys[key].pressed;
 }
 
 
@@ -63,25 +62,7 @@ bool Input::keyWentDown(int key) {
 MOUSE
 */
 
-double Input::x = 0.0;
-double Input::y = 0.0;
-
-double Input::lastX = 0.0;
-double Input::lastY = 0.0;
-
-double Input::dx = 0.0;
-double Input::dy = 0.0;
-
-double Input::scrollDX = 0.0;
-double Input::scrollDY = 0.0;
-
-bool Input::firstMouse = true;
-
-bool Input::buttons[MOUSE_BUTTON_COUNT] = { 0 };
-bool Input::buttonsChanged[MOUSE_BUTTON_COUNT] = { 0 };
-
-
-void Input::cursorPosCallback(GLFWwindow* window, double _x, double _y) {
+void Input::cursorPosCallback(GLFWwindow*, double _x, double _y) {
 	x = _x;
 	y = _y;
 
@@ -97,60 +78,50 @@ void Input::cursorPosCallback(GLFWwindow* window, double _x, double _y) {
 	lastY = y;
 }
 
-void Input::mouseButtonCallback(GLFWwindow* window, int button, int action, int mods) {
-	if (button < 0 || button >= MOUSE_BUTTON_COUNT) return;
-
-	if (action != GLFW_RELEASE) {
-		if (!buttons[button]) buttons[button] = true;
-	}
-	else {
-		buttons[button] = false;
-	}
-
-	buttonsChanged[button] = (action != GLFW_REPEAT);
+void Input::mouseButtonCallback(GLFWwindow*, int mouseButton, int action, int) {
+	if (mouseButton < 0 || mouseButton >= MOUSE_BUTTON_COUNT) return;
+	UpdateButtonState(mouseButtons[mouseButton], action);
 }
 
-void Input::mouseWheelCallback(GLFWwindow* window, double dx, double dy) {
-	scrollDX += dx;
-	scrollDY += dy;
+void Input::mouseWheelCallback(GLFWwindow*, double xOffset, double yOffset) {
+	scrollDX += xOffset;
+	scrollDY += yOffset;
 }
 
-double Input::getMouseX() {
+double Input::getMouseX() const {
 	return x;
 }
-double Input::getMouseY() {
+double Input::getMouseY() const {
 	return y;
 }
 
-double Input::getDX() {
+double Input::getDX() const {
 	return dx;
 }
 
-double Input::getDY() {
+double Input::getDY() const {
 	return dy;
 }
 
-double Input::getScrollDX() {
+double Input::getScrollDX() const {
 	return scrollDX;
 }
 
-double Input::getScrollDY() {
+double Input::getScrollDY() const {
 	return scrollDY;
 }
 
-bool Input::getButtonState(int button) {
-	if (button < 0 || button >= MOUSE_BUTTON_COUNT) return false;
-	return buttons[button];
+bool Input::mouseButtonHeld(int mouseButton) const {
+	if (mouseButton < 0 || mouseButton >= MOUSE_BUTTON_COUNT) return false;
+	return mouseButtons[mouseButton].held;
 }
 
-bool Input::getButtonChangedState(int button) {
-	if (button < 0 || button >= MOUSE_BUTTON_COUNT) return false;
-	return buttonsChanged[button];
+bool Input::mouseButtonWentUp(int mouseButton) const {
+	if (mouseButton < 0 || mouseButton >= MOUSE_BUTTON_COUNT) return false;
+	return mouseButtons[mouseButton].released;
 }
 
-bool Input::buttonWentUp(int button) {
-	return !getButtonState(button) && getButtonChangedState(button);
-}
-bool Input::buttonWentDown(int button) {
-	return getButtonState(button) && getButtonChangedState(button);
+bool Input::mouseButtonWentDown(int mouseButton) const {
+	if (mouseButton < 0 || mouseButton >= MOUSE_BUTTON_COUNT) return false;
+	return mouseButtons[mouseButton].pressed;
 }
