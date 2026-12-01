@@ -33,11 +33,6 @@ bool Application::Initialize() {
     glfwSwapInterval(0); // VSync (0 = Off, 1 = On)
     stbi_set_flip_vertically_on_load(true); // OpenGL expects 0.0 on Y axis to be bottom
 
-    // 3. Pass Callbacks to GLFW
-    glfwSetKeyCallback(window->getNativeWindow(), Input::keyCallback);
-    glfwSetMouseButtonCallback(window->getNativeWindow(), Input::mouseButtonCallback);
-    glfwSetCursorPosCallback(window->getNativeWindow(), Input::cursorPosCallback); 
-    glfwSetScrollCallback(window->getNativeWindow(), Input::mouseWheelCallback);
 
     return true;
 }
@@ -108,7 +103,7 @@ void Application::Run() {
         Render();
 
         // 4. End of Frame Tasks
-        Input::EndFrame();     
+        window->EndInputFrame();
         window->swapBuffers();  
     }
 }

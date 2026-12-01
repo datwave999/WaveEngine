@@ -15,7 +15,7 @@ PauseState::~PauseState() {}
 
 void PauseState::Initialize() {
     // 1. Free the mouse cursor
-    glfwSetInputMode(app->GetWindow()->getNativeWindow(), GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+    app->GetWindow()->SetCursorCaptured(false);
 
     AssetManager& assets = app->GetAssets();
     
@@ -25,9 +25,11 @@ void PauseState::Initialize() {
 }
 
 void PauseState::Update(float dt) {
+    Window* window = app->GetWindow();
+
     // Unpause logic
-    if (Input::keyWentDown(GLFW_KEY_ESCAPE)) {
-        glfwSetInputMode(app->GetWindow()->getNativeWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    if (window->GetInput().keyWentDown(GLFW_KEY_ESCAPE)) {
+        window->SetCursorCaptured(true);
         app->PopState();
     }
 }

@@ -19,7 +19,7 @@ PlayState::~PlayState() {}
 
 void PlayState::Initialize() {
     // 1. Setup Input & Camera
-    glfwSetInputMode(app->GetWindow()->getNativeWindow(), GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    app->GetWindow()->SetCursorCaptured(true);
 
     camera = scene.CreateEntity();
     camera.AddComponent<TransformComponent>(glm::vec3(0.0f, 1.8f, 11.0f));
@@ -155,14 +155,16 @@ void PlayState::Initialize() {
 }
 
 void PlayState::Update(float dt) {
+    const Input& input = app->GetWindow()->GetInput();
+
     // --- PAUSE LOGIC ---
-    if (Input::keyWentDown(GLFW_KEY_ESCAPE)) {
+    if (input.keyWentDown(GLFW_KEY_ESCAPE)) {
         app->PushState(std::make_unique<PauseState>(app));
         return; 
     }
 
     // Dynamic Model Loading
-    if (Input::keyWentDown(GLFW_KEY_L)) {
+    if (input.keyWentDown(GLFW_KEY_L)) {
         LoadModelFromConsole(coreShaderHandle);
     }
 
@@ -195,6 +197,8 @@ void PlayState::Render() {
 }
 
 void PlayState::UpdateFlyCamera(float dt) {
+    const Input& input = app->GetWindow()->GetInput();
+
     auto& transform = camera.GetComponent<TransformComponent>();
     auto& lens = camera.GetComponent<CameraComponent>();
 
@@ -203,21 +207,21 @@ void PlayState::UpdateFlyCamera(float dt) {
     const glm::vec3 worldUp(0.0f, 1.0f, 0.0f);
 
     // Keyboard movement
-    const float speedMultiplier = Input::getKeyState(GLFW_KEY_LEFT_SHIFT) ? 3.0f : 1.0f;
+    const float speedMultiplier = input.keyHeld(GLFW_KEY_LEFT_SHIFT) ? 3.0f : 1.0f;
     const float distance = movementSpeed * speedMultiplier * dt;
     const glm::vec3 forward = transformSystem.GetForward(transform);
     const glm::vec3 right = transformSystem.GetRight(transform);
 
-    if (Input::getKeyState(GLFW_KEY_W)) transformSystem.Translate(transform, forward * distance);
-    if (Input::getKeyState(GLFW_KEY_S)) transformSystem.Translate(transform, -forward * distance);
-    if (Input::getKeyState(GLFW_KEY_A)) transformSystem.Translate(transform, -right * distance);
-    if (Input::getKeyState(GLFW_KEY_D)) transformSystem.Translate(transform, right * distance);
-    if (Input::getKeyState(GLFW_KEY_SPACE)) transformSystem.Translate(transform, worldUp * distance);
-    if (Input::getKeyState(GLFW_KEY_LEFT_CONTROL)) transformSystem.Translate(transform, -worldUp * distance);
+    if (input.keyHeld(GLFW_KEY_W)) transformSystem.Translate(transform, forward * distance);
+    if (input.keyHeld(GLFW_KEY_S)) transformSystem.Translate(transform, -forward * distance);
+    if (input.keyHeld(GLFW_KEY_A)) transformSystem.Translate(transform, -right * distance);
+    if (input.keyHeld(GLFW_KEY_D)) transformSystem.Translate(transform, right * distance);
+    if (input.keyHeld(GLFW_KEY_SPACE)) transformSystem.Translate(transform, worldUp * distance);
+    if (input.keyHeld(GLFW_KEY_LEFT_CONTROL)) transformSystem.Translate(transform, -worldUp * distance);
 
     // Mouse look: yaw about world up and pitch about the camera's local right axis.
-    const double dx = Input::getDX();
-    const double dy = Input::getDY();
+    const double dx = input.getDX();
+    const double dy = input.getDY();
     if (dx != 0.0 || dy != 0.0) {
         const float currentPitch = std::asin(std::clamp(forward.y, -1.0f, 1.0f));
         const float pitchLimit = glm::radians(89.0f);
@@ -230,7 +234,7 @@ void PlayState::UpdateFlyCamera(float dt) {
     }
 
     // Scroll zoom
-    lens.verticalFov = std::clamp(lens.verticalFov - static_cast<float>(Input::getScrollDY()) * 2.0f, 1.0f, 110.0f);
+    lens.verticalFov = std::clamp(lens.verticalFov - static_cast<float>(input.getScrollDY()) * 2.0f, 1.0f, 110.0f);
 }
 
 void PlayState::LoadModelFromConsole(uint32_t shaderHandle)

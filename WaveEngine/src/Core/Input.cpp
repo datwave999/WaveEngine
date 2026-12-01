@@ -19,6 +19,12 @@ void Input::EndFrame() {
 	scrollDY = 0.0;
 }
 
+void Input::ResetMouseMovement() {
+	dx = 0.0;
+	dy = 0.0;
+	firstMouse = true;
+}
+
 void Input::UpdateButtonState(ButtonState& state, int action) {
 	if (action == GLFW_PRESS && !state.held) {
 		state.held = true;

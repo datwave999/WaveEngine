@@ -44,6 +44,7 @@ public:
 
 	//
 	void EndFrame();
+	void ResetMouseMovement();
 
 private:
 	// Key Counts

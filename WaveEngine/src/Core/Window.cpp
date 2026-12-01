@@ -37,8 +37,14 @@ Window::Window(int widthInt, int heightInt, const char* title) : width(widthInt)
 
 	glViewport(0, 0, width, height);
 
+	// Route GLFW events to this window's input.
+	glfwSetKeyCallback(glfwWindow, KeyCallback);
+	glfwSetMouseButtonCallback(glfwWindow, MouseButtonCallback);
+	glfwSetCursorPosCallback(glfwWindow, CursorPosCallback);
+	glfwSetScrollCallback(glfwWindow, MouseWheelCallback);
+
 	// Callback to handle resizing
-	glfwSetFramebufferSizeCallback(glfwWindow, framebuffer_size_callback);
+	glfwSetFramebufferSizeCallback(glfwWindow, FramebufferSizeCallback);
 }
 
 bool Window::shouldClose() {
@@ -47,6 +53,10 @@ bool Window::shouldClose() {
 
 void Window::swapBuffers() {
 	glfwSwapBuffers(glfwWindow);
+}
+
+void Window::EndInputFrame() {
+	input.EndFrame();
 }
 
 int Window::getWidth() const {
@@ -62,8 +72,46 @@ void Window::setWindowTitle(const char* newTitle)
 	glfwSetWindowTitle(glfwWindow, newTitle);
 }
 
+void Window::SetCursorCaptured(bool captured) {
+	const int cursorMode = captured ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL;
+	if (glfwWindow == nullptr || glfwGetInputMode(glfwWindow, GLFW_CURSOR) == cursorMode) {
+		return;
+	}
 
-void Window::framebuffer_size_callback(GLFWwindow* glfwWindow, int newWidth, int newHeight) {
+	glfwSetInputMode(glfwWindow, GLFW_CURSOR, cursorMode);
+	input.ResetMouseMovement();
+}
+
+void Window::KeyCallback(GLFWwindow* handle, int key, int scancode, int action, int mods) {
+	auto* owner = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+	if (owner != nullptr) {
+		owner->input.keyCallback(handle, key, scancode, action, mods);
+	}
+}
+
+void Window::MouseButtonCallback(GLFWwindow* handle, int mouseButton, int action, int mods) {
+	auto* owner = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+	if (owner != nullptr) {
+		owner->input.mouseButtonCallback(handle, mouseButton, action, mods);
+	}
+}
+
+void Window::CursorPosCallback(GLFWwindow* handle, double x, double y) {
+	auto* owner = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+	if (owner != nullptr) {
+		owner->input.cursorPosCallback(handle, x, y);
+	}
+}
+
+void Window::MouseWheelCallback(GLFWwindow* handle, double xOffset, double yOffset) {
+	auto* owner = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+	if (owner != nullptr) {
+		owner->input.mouseWheelCallback(handle, xOffset, yOffset);
+	}
+}
+
+
+void Window::FramebufferSizeCallback(GLFWwindow* glfwWindow, int newWidth, int newHeight) {
 	glViewport(0, 0, newWidth, newHeight);
 
 	// get the window ptr (this ptr)
