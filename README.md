@@ -3,6 +3,8 @@
 A custom 3D rendering and game engine project built with **C++20**, **OpenGL**, and **EnTT**.
 The project is under active development.
 
+WaveEngine builds as a static library. Sandbox links it into a demo application and supplies the play/pause states, fly-camera controls, shaders, and demo assets.
+
 ## Showcase 
 
 <div align="left">
@@ -21,7 +23,7 @@ The project is under active development.
 - **Models:** a model groups meshes with their materials, so one object can contain several meshes with different materials. Assimp imports static models and their diffuse/specular textures.
 - **Dynamic model loading:** press L while playing to enter a cache key, model path, and UV-flip flag in the console, then spawn the model in front of the camera.
 - **Shared assets:** shaders, textures, materials, meshes, and models are cached in the AssetManager and accessed through handles. Entities and states can reuse the same assets.
-- **ECS:** EnTT manages entities with components and systems for transforms, lights, and rendering.
+- **ECS:** each scene owns an EnTT registry and runs systems for transforms, cameras, lights, and rendering.
 - **Lighting:** Blinn-Phong lighting with one directional light, up to 16 point lights, and 8 spotlights. Point lights and spotlights are selected by distance to the camera.
 - **Render submission:** a reusable draw queue sorted by shader and material to reduce repeated bindings. Meshes are drawn with indexed draw calls and depth testing.
 
@@ -95,26 +97,28 @@ The model will spawn **in front of the camera** using the core lighting shader.
 
 ## Architecture Tree
 
-Sandbox's `main.cpp` initializes `Application`, pushes `PlayState`, and runs the engine loop. `Application` owns the window, shared `AssetManager`, and state stack. `PlayState` owns the camera, EnTT registry, and systems it uses to update the demo scene. Entities reference shared resources through asset handles.
+Sandbox's `main.cpp` initializes `Application`, pushes `PlayState`, and runs the engine loop. `Application` owns the window, shared `AssetManager`, and state stack. `PlayState` owns a `Scene`, creates the demo entities, and selects one as the active camera. Entities reference shared resources through asset handles.
 
 ```mermaid
 flowchart TD
     Main["Sandbox/src/main.cpp"] --> App["Application"]
     App --> Window["Window / OpenGL context"]
+    Window --> Input["Keyboard and mouse input"]
     App --> Assets["AssetManager / shared resources"]
     App --> States["State stack"]
     States --> Play["PlayState"]
     States --> Pause["PauseState / overlay"]
-    Play --> Camera["Camera"]
-    Play --> Registry["EnTT registry"]
-    Registry --> Transform["TransformSystem"]
-    Registry --> Lights["LightSystem"]
-    Registry --> Renderer["RenderSystem"]
+    Play --> Scene["Scene"]
+    Scene --> Registry["EnTT registry / camera entity"]
+    Scene --> Camera["CameraSystem"]
+    Scene --> Transform["TransformSystem"]
+    Scene --> Lights["LightSystem"]
+    Scene --> Renderer["RenderSystem"]
     Assets --> Renderer
     Renderer --> GPU["OpenGL draw submission"]
 ```
 
-Each active play frame updates the camera, updates gameplay transforms, rebuilds dirty matrices, gathers lights, and uploads the camera matrices before rendering. The renderer extracts commands from ECS data, sorts them by shader/material, and submits indexed draws. Only the top state updates; rendering starts at the highest opaque state and includes overlays above it.
+Each active play frame applies camera controls and animates the demo objects. `Scene::Update()` rebuilds dirty transforms, prepares the camera matrices, and gathers lights. `Scene::Render()` uploads the camera and light buffers, then the renderer sorts and submits indexed draws. Only the top state updates. The pause overlay draws over the last prepared play scene.
 
 GPU resources are released before the window destroys the OpenGL context. See the architecture guide for the complete frame order and ownership rules.
 
