@@ -11,6 +11,12 @@
 #include "Graphics/Buffer.h"
 #include "Graphics/VertexArray.h"
 
+struct aiNode;
+struct aiScene;
+struct aiMesh;
+
+namespace Wave {
+
 class AssetManager {
 public:
     AssetManager();
@@ -73,6 +79,8 @@ private:
     uint32_t defaultSpecularHandle = 0;
 
     // Assimp helpers
-    void processNode(struct aiNode* node, const struct aiScene* scene, const std::string& directory, ModelAsset& outModel, uint32_t shaderHandle);
-    ModelAsset::ModelNode processMesh(struct aiMesh* mesh, const struct aiScene* scene, const std::string& directory, uint32_t shaderHandle, uint32_t meshIndex);
+    void processNode(::aiNode* node, const ::aiScene* scene, const std::string& directory, ModelAsset& outModel, uint32_t shaderHandle);
+    ModelAsset::ModelNode processMesh(::aiMesh* mesh, const ::aiScene* scene, const std::string& directory, uint32_t shaderHandle, uint32_t meshIndex);
 };
+
+} // namespace Wave

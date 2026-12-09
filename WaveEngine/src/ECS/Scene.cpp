@@ -4,6 +4,8 @@
 #include "ECS/Components/CameraComponent.h"
 #include "ECS/Components/TransformComponent.h"
 
+namespace Wave {
+
 Scene::Scene(Application* app) : app(app) {}
 
 Entity Scene::CreateEntity() {
@@ -68,3 +70,5 @@ void Scene::Render() {
     lightSystem.UploadScene();
     renderSystem.RenderScene(registry, app->GetAssets(), activeCamera.GetComponent<TransformComponent>().position);
 }
+
+} // namespace Wave

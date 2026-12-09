@@ -4,6 +4,8 @@
 
 #include "Graphics/Buffer.h"
 
+namespace Wave {
+
 class VertexArray
 {
 public:
@@ -23,3 +25,4 @@ private:
 	GLenum vaoID = 0;
 };
 
+} // namespace Wave

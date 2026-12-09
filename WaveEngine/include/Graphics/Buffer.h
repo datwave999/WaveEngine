@@ -2,6 +2,8 @@
 
 #include<glad/glad.h>
 
+namespace Wave {
+
 class Buffer
 {
 public:
@@ -27,3 +29,4 @@ private:
 	GLsizeiptr bufferSize = 0;
 };
 
+} // namespace Wave

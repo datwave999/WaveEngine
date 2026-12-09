@@ -4,6 +4,8 @@
 #include <sstream>
 #include <glm/gtc/type_ptr.hpp>
 
+namespace Wave {
+
 static const char* UniformNames[] = {
 	"model",
 	"view",
@@ -123,3 +125,5 @@ Shader::~Shader()
 {
 	glDeleteProgram(shaderID);
 }
+
+} // namespace Wave

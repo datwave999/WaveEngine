@@ -9,6 +9,8 @@
 
 #include<glm/glm.hpp>
 
+namespace Wave {
+
 class Shader {
 public:
 	Shader() = default;
@@ -38,3 +40,5 @@ private:
 
 	GLint GetUniformLocation(Uniform name) const;
 };
+
+} // namespace Wave

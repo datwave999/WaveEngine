@@ -1,15 +1,14 @@
 #pragma once
 
-#include "Core/State.h"
+#include "WaveEngine.h"
+
 #include <cstdint>
 #include <unordered_map>
 #include <string>
 
-#include "ECS/Scene.h"
-
-class PlayState : public State {
+class PlayState : public Wave::State {
 public:
-    PlayState(Application* app);
+    PlayState(Wave::Application* app);
     ~PlayState() override;
 
     // State Interface Overrides
@@ -20,17 +19,17 @@ public:
 
 private:
     // ECS
-    Scene scene;
+    Wave::Scene scene;
 
     // Fly camera
-    Entity camera;
+    Wave::Entity camera;
     void UpdateFlyCamera(float dt);
 
     // Shaders
     uint32_t coreShaderHandle = INT32_MAX;
 
     // entities we want to animate in Update() are stored
-    std::unordered_map<std::string, Entity> entities;
+    std::unordered_map<std::string, Wave::Entity> entities;
     float sceneTime = 0.0f;
 
     // Dynamic Model Loading

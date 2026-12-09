@@ -2,6 +2,8 @@
 #include <entt/entt.hpp>
 #include "Resources/AssetManager.h"
 
+namespace Wave {
+
 struct RenderCommand {
     uint32_t shaderHandle;
     uint32_t materialHandle;
@@ -17,3 +19,5 @@ public:
 private:
     std::vector<RenderCommand> renderQueue;
 };
+
+} // namespace Wave

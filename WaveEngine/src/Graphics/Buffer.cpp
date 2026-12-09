@@ -1,6 +1,8 @@
 #include "Graphics/Buffer.h"
 #include <cstring>
 
+namespace Wave {
+
 Buffer::Buffer(GLenum type, GLsizeiptr size, const void* data, GLenum drawType) : bufferType(type), bufferSize(size)
 {
 	glGenBuffers(1, &bufferID);
@@ -38,3 +40,5 @@ void Buffer::updateData(GLintptr offset, GLsizeiptr size, const void* data) cons
 Buffer::~Buffer() {
 	glDeleteBuffers(1, &bufferID);
 }
+
+} // namespace Wave

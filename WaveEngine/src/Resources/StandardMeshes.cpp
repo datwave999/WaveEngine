@@ -2,6 +2,8 @@
 #include "Graphics/GeometryUtils.hpp" 
 #include <vector>
 
+namespace Wave {
+
 constexpr float PI = 3.14159265359f;
 
 MeshData StandardMeshes::CreateCube(float uvScale) {
@@ -183,3 +185,5 @@ MeshData StandardMeshes::CreateOverlay()
 
     return { vertices, indices };
 }
+
+} // namespace Wave

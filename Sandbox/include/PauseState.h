@@ -1,11 +1,12 @@
 #pragma once
 
-#include "Core/State.h"
+#include "WaveEngine.h"
+
 #include <cstdint>
 
-class PauseState : public State {
+class PauseState : public Wave::State {
 public:
-    PauseState(Application* app);
+    PauseState(Wave::Application* app);
     ~PauseState() override;
 
     void Initialize() override;

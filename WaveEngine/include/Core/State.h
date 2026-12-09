@@ -1,5 +1,7 @@
 #pragma once
 
+namespace Wave {
+
 class Application;
 
 class State {
@@ -22,3 +24,5 @@ public:
 protected:
     Application* app;
 };
+
+} // namespace Wave

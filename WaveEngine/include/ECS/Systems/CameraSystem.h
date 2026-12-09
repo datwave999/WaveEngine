@@ -3,6 +3,8 @@
 #include <glm/mat4x4.hpp>
 #include <memory>
 
+namespace Wave {
+
 class Buffer;
 class Entity;
 
@@ -22,3 +24,5 @@ private:
 
     std::unique_ptr<Buffer> cameraUBO;
 };
+
+} // namespace Wave

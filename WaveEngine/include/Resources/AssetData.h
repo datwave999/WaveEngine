@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <glm/glm.hpp>
 
+namespace Wave {
+
 struct Vertex {
     glm::vec3 Position;
     glm::vec3 Normal;
@@ -38,3 +40,5 @@ struct ModelAsset {
 
     std::vector<ModelNode> nodes;
 };
+
+} // namespace Wave

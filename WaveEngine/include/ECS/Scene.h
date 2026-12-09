@@ -7,6 +7,8 @@
 #include "ECS/Systems/TransformSystem.h"
 #include <glm/vec3.hpp>
 
+namespace Wave {
+
 class Application;
 
 class Scene {
@@ -51,3 +53,5 @@ private:
     LightSystem lightSystem;
     RenderSystem renderSystem;
 };
+
+} // namespace Wave

@@ -8,6 +8,8 @@
 #include <glm/gtc/quaternion.hpp>
 #include <cmath>
 
+namespace Wave {
+
 CameraSystem::CameraSystem() = default;
 CameraSystem::~CameraSystem() = default;
 
@@ -46,3 +48,5 @@ void CameraSystem::UploadScene() {
     cameraUBO->bindBase(0);
     cameraUBO->unbind();
 }
+
+} // namespace Wave

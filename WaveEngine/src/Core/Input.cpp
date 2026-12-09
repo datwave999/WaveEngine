@@ -1,5 +1,7 @@
 #include "Core/Input.h"
 
+namespace Wave {
+
 Input::Input() = default;
 
 void Input::EndFrame() {
@@ -131,3 +133,5 @@ bool Input::mouseButtonWentDown(int mouseButton) const {
 	if (mouseButton < 0 || mouseButton >= MOUSE_BUTTON_COUNT) return false;
 	return mouseButtons[mouseButton].pressed;
 }
+
+} // namespace Wave

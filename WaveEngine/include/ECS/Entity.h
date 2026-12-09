@@ -1,6 +1,8 @@
 #pragma once
 #include <entt/entt.hpp>
 
+namespace Wave {
+
 class Entity {
 public:
     Entity() = default;
@@ -42,3 +44,5 @@ private:
     entt::entity m_EntityHandle{ entt::null };
     entt::registry* m_Registry = nullptr;
 };
+
+} // namespace Wave

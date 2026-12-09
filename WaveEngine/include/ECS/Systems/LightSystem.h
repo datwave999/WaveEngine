@@ -4,6 +4,8 @@
 #include "ECS/Components/LightComponents.h"
 #include <memory>
 
+namespace Wave {
+
 class LightSystem {
 public:
     LightSystem();
@@ -25,3 +27,5 @@ private:
     std::vector<LightSortData> pointLightCache;
     std::vector<LightSortData> spotLightCache;
 };
+
+} // namespace Wave

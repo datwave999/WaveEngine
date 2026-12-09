@@ -6,6 +6,7 @@
 #include "Core/Window.h"
 #include "Core/Input.h" 
 
+namespace Wave {
 
 Application::Application() : lastFrameTime(0.0), frameCount(0), fpsTimer(0.0) {
 }
@@ -113,3 +114,5 @@ void Application::Shutdown() {
     // Destroy all states
     states.clear(); 
 }
+
+} // namespace Wave

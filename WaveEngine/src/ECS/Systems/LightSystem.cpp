@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <vector>
 
+namespace Wave {
+
 LightSystem::LightSystem() {
     SetDirectionalLight(glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(0.0f), 0.0f, 0.0f);
 }
@@ -128,4 +130,4 @@ void LightSystem::UploadScene() {
     lightUBO->unbind();
 }
 
-
+} // namespace Wave

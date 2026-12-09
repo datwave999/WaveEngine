@@ -3,6 +3,8 @@
 #include <entt/entt.hpp>
 #include "ECS/Components/TransformComponent.h"
 
+namespace Wave {
+
 class TransformSystem {
 public:
     void UpdateScene(entt::registry& registry);
@@ -24,3 +26,5 @@ public:
     static glm::vec3 GetRight(const TransformComponent& t);
     static glm::vec3 GetUp(const TransformComponent& t);
 };
+
+} // namespace Wave

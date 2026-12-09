@@ -6,6 +6,8 @@
 #include <algorithm>
 #include <vector>
 
+namespace Wave {
+
 void RenderSystem::RenderScene(entt::registry& registry, AssetManager& assets, glm::vec3 cameraPos) {
 
     renderQueue.clear();
@@ -88,3 +90,5 @@ void RenderSystem::RenderScene(entt::registry& registry, AssetManager& assets, g
 
     glBindVertexArray(0);
 }
+
+} // namespace Wave

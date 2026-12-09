@@ -6,6 +6,8 @@
 #include "Core/State.h"
 #include "Core/GlfwRuntime.h"
 
+namespace Wave {
+
 // Forward Declarations
 class Window;
 
@@ -45,3 +47,5 @@ private:
     // --- State Stack ---
     std::vector<std::unique_ptr<State>> states;
 };
+
+} // namespace Wave

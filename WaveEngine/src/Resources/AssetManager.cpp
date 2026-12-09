@@ -6,6 +6,8 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 
+namespace Wave {
+
 AssetManager::AssetManager() {}
 
 AssetManager::~AssetManager() {
@@ -171,7 +173,7 @@ uint32_t AssetManager::LoadModel(const std::string& key, const std::string& path
     unsigned int importFlags = aiProcess_Triangulate | aiProcess_GenSmoothNormals;
     if (flipUVs) importFlags |= aiProcess_FlipUVs;
 
-    const aiScene* scene = importer.ReadFile(path, importFlags);
+    const ::aiScene* scene = importer.ReadFile(path, importFlags);
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
         std::cerr << "ERROR::ASSIMP:: " << importer.GetErrorString() << std::endl;
         return (uint32_t)-1;
@@ -188,9 +190,9 @@ uint32_t AssetManager::LoadModel(const std::string& key, const std::string& path
     return handle;
 }
 
-void AssetManager::processNode(aiNode* node, const aiScene* scene, const std::string& directory, ModelAsset& outModel, uint32_t shaderHandle) {
+void AssetManager::processNode(::aiNode* node, const ::aiScene* scene, const std::string& directory, ModelAsset& outModel, uint32_t shaderHandle) {
     for (unsigned int i = 0; i < node->mNumMeshes; i++) {
-        aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
+        ::aiMesh* mesh = scene->mMeshes[node->mMeshes[i]];
         outModel.nodes.push_back(processMesh(mesh, scene, directory, shaderHandle, node->mMeshes[i]));
     }
     for (unsigned int i = 0; i < node->mNumChildren; i++) {
@@ -198,7 +200,7 @@ void AssetManager::processNode(aiNode* node, const aiScene* scene, const std::st
     }
 }
 
-ModelAsset::ModelNode AssetManager::processMesh(aiMesh* mesh, const aiScene* scene, const std::string& directory, uint32_t shaderHandle, uint32_t meshIndex) {
+ModelAsset::ModelNode AssetManager::processMesh(::aiMesh* mesh, const ::aiScene* scene, const std::string& directory, uint32_t shaderHandle, uint32_t meshIndex) {
     std::vector<Vertex> vertices;
     std::vector<GLuint> indices;
 
@@ -280,3 +282,5 @@ const ModelAsset* AssetManager::GetModel(uint32_t handle) const { return handle 
 
 uint32_t AssetManager::GetDefaultTexture() const { return defaultTextureHandle; }
 uint32_t AssetManager::GetDefaultSpecularMap() const { return defaultSpecularHandle; }
+
+} // namespace Wave

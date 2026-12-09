@@ -3,6 +3,8 @@
 #include<glad/glad.h>
 #include<GLFW/glfw3.h>
 
+namespace Wave {
+
 class Input
 {
 public:
@@ -85,3 +87,4 @@ private:
 	ButtonState mouseButtons[MOUSE_BUTTON_COUNT]{};
 };
 
+} // namespace Wave

@@ -3,6 +3,8 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
 
+namespace Wave {
+
 void TransformSystem::UpdateScene(entt::registry& registry) {
     auto view = registry.view<TransformComponent>();
 
@@ -74,3 +76,5 @@ glm::vec3 TransformSystem::GetRight(const TransformComponent& t) {
 glm::vec3 TransformSystem::GetUp(const TransformComponent& t) {
     return t.rotation * glm::vec3(0.0f, 1.0f, 0.0f);
 }
+
+} // namespace Wave

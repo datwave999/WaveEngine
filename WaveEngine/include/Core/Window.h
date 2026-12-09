@@ -4,6 +4,8 @@
 #include <GLFW/glfw3.h>
 #include "Core/Input.h"
 
+namespace Wave {
+
 class Window
 {
 public:
@@ -42,3 +44,4 @@ private:
 	static void MouseWheelCallback(GLFWwindow* handle, double xOffset, double yOffset);
 };
 
+} // namespace Wave

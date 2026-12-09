@@ -6,6 +6,7 @@
 #endif
 #include <GLFW/glfw3.h>
 
+namespace Wave {
 
 class GlfwRuntime {
 public:
@@ -34,3 +35,5 @@ public:
 private:
     bool initialized = false;
 };
+
+} // namespace Wave

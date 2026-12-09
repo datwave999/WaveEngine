@@ -4,6 +4,8 @@
 #include <utility>
 #include <vector>
 
+namespace Wave {
+
 // typedef for the return type
 using MeshData = std::pair<std::vector<Vertex>, std::vector<GLuint>>;
 
@@ -21,3 +23,5 @@ public:
     // overlay mesh
     static MeshData CreateOverlay();
 };
+
+} // namespace Wave

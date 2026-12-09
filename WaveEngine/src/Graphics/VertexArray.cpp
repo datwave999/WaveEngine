@@ -1,6 +1,8 @@
 #include "Graphics/VertexArray.h"
 #include <cassert>
 
+namespace Wave {
+
 VertexArray::VertexArray() {
 	glGenVertexArrays(1, &vaoID);
 	glBindVertexArray(vaoID);
@@ -36,3 +38,5 @@ void VertexArray::bind() const {
 void VertexArray::unbind() const {
 	glBindVertexArray(0);
 }
+
+} // namespace Wave

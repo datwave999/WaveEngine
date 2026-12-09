@@ -1,5 +1,7 @@
 #pragma once
 
+namespace Wave {
+
 enum class Uniform {  
 	model,        
 	view,         
@@ -11,3 +13,5 @@ enum class Uniform {
 
 	NUM_UNIFORMS  
 };
+
+} // namespace Wave

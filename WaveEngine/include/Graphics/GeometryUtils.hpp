@@ -5,7 +5,7 @@
 #include <glm/glm.hpp>
 #include "Resources/AssetData.h"
 
-namespace GeometryUtils {
+namespace Wave::GeometryUtils {
     // Only used for Meshes with unique vertices for each face
     inline void CalculateFlatNormals(std::vector<Vertex>& vertices, const std::vector<GLuint>& indices) {
 
@@ -67,4 +67,4 @@ namespace GeometryUtils {
         }
     }
 
-}
+} // namespace Wave::GeometryUtils

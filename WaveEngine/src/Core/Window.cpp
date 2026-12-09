@@ -1,6 +1,8 @@
 #include "Core/Window.h"
 #include <iostream>
 
+namespace Wave {
+
 Window::Window(int widthInt, int heightInt, const char* title) : width(widthInt), height(heightInt)
 {
 	// OpenGL version 4.6
@@ -129,3 +131,5 @@ Window::~Window() {
 		glfwDestroyWindow(glfwWindow);
 	}
 }
+
+} // namespace Wave

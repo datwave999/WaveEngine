@@ -1,6 +1,8 @@
 #pragma once
 #include <glm/glm.hpp>
 
+namespace Wave {
+
 // 1. Directional Light Component
 struct DirectionalLightComponent {
     glm::vec3 direction;
@@ -68,8 +70,8 @@ struct SpotLightUBOData {
 };
 
 // --- 4. The Master UBO Block ---
-#define MAX_POINT_LIGHTS 16
-#define MAX_SPOT_LIGHTS 8
+inline constexpr int MAX_POINT_LIGHTS = 16;
+inline constexpr int MAX_SPOT_LIGHTS = 8;
 
 struct LightUBO {
     DirectionalLightComponent directionalLight;
@@ -87,4 +89,4 @@ struct LightOffsetComponent {
     glm::vec3 directionOffset{ 0.0f, 0.0f, -1.0f };
 };
 
-
+} // namespace Wave
