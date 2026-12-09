@@ -1,4 +1,5 @@
 #include "ECS/Systems/TransformSystem.h"
+#include "ECS/Entity.h"
 
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/quaternion.hpp>
@@ -25,7 +26,7 @@ void TransformSystem::Translate(TransformComponent& t, glm::vec3 offset) {
     t.dirty = true;
 }
 
-void TransformSystem::MoveRelative(TransformComponent& t, glm::vec3 offset) {
+void TransformSystem::TranslateRelative(TransformComponent& t, glm::vec3 offset) {
     t.position += t.rotation * offset;
     t.dirty = true;
 }
@@ -75,6 +76,52 @@ glm::vec3 TransformSystem::GetRight(const TransformComponent& t) {
 
 glm::vec3 TransformSystem::GetUp(const TransformComponent& t) {
     return t.rotation * glm::vec3(0.0f, 1.0f, 0.0f);
+}
+
+// Entity Overload functions.
+
+void TransformSystem::Translate(Entity entity, glm::vec3 offset) {
+    Translate(entity.GetComponent<TransformComponent>(), offset);
+}
+
+void TransformSystem::TranslateRelative(Entity entity, glm::vec3 offset) {
+    TranslateRelative(entity.GetComponent<TransformComponent>(), offset);
+}
+
+void TransformSystem::Rotate(Entity entity, float degrees, glm::vec3 axis) {
+    Rotate(entity.GetComponent<TransformComponent>(), degrees, axis);
+}
+
+void TransformSystem::RotateRelative(Entity entity, float degrees, glm::vec3 axis) {
+    RotateRelative(entity.GetComponent<TransformComponent>(), degrees, axis);
+}
+
+void TransformSystem::SetPosition(Entity entity, glm::vec3 newPos) {
+    SetPosition(entity.GetComponent<TransformComponent>(), newPos);
+}
+
+void TransformSystem::SetRotation(Entity entity, glm::quat newRotation) {
+    SetRotation(entity.GetComponent<TransformComponent>(), newRotation);
+}
+
+void TransformSystem::SetRotation(Entity entity, float pitchX, float yawY, float rollZ) {
+    SetRotation(entity.GetComponent<TransformComponent>(), pitchX, yawY, rollZ);
+}
+
+void TransformSystem::SetScale(Entity entity, glm::vec3 newScale) {
+    SetScale(entity.GetComponent<TransformComponent>(), newScale);
+}
+
+glm::vec3 TransformSystem::GetForward(Entity entity) {
+    return GetForward(entity.GetComponent<TransformComponent>());
+}
+
+glm::vec3 TransformSystem::GetRight(Entity entity) {
+    return GetRight(entity.GetComponent<TransformComponent>());
+}
+
+glm::vec3 TransformSystem::GetUp(Entity entity) {
+    return GetUp(entity.GetComponent<TransformComponent>());
 }
 
 } // namespace Wave

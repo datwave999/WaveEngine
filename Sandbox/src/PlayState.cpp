@@ -154,27 +154,20 @@ void PlayState::Update(float dt) {
         return; 
     }
 
-    // Dynamic Model Loading
-    if (input.keyWentDown(GLFW_KEY_L)) {
-        LoadModelFromConsole(coreShaderHandle);
-    }
-
     UpdateFlyCamera(dt);
 
     // --- GAME LOGIC ---
     sceneTime = std::fmod(sceneTime + dt, 2.0f * 3.14159265f / 0.5f);
 
-    auto& obamaTc = entities["obamaCube"].GetComponent<Wave::TransformComponent>();
-    Wave::TransformSystem::Rotate(obamaTc, 35.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
-    
-    auto& blueLightTc = entities["blueLight"].GetComponent<Wave::TransformComponent>();
-    Wave::TransformSystem::SetPosition(blueLightTc, glm::vec3(2.0f * std::cos(sceneTime * 0.5f), 2.0f, 2.0f * std::sin(sceneTime * 0.5f)));
+    Wave::TransformSystem::Rotate(entities["obamaCube"], 35.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
+    Wave::TransformSystem::SetPosition(entities["blueLight"], glm::vec3(2.0f * std::cos(sceneTime * 0.5f), 2.0f, 2.0f * std::sin(sceneTime * 0.5f)));
+    Wave::TransformSystem::SetPosition(entities["displayLight"], glm::vec3(3.5f * std::sin(sceneTime * 0.5f), 1.5f, 1.2f));
+    Wave::TransformSystem::Rotate(entities["flashlight"], 60.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
 
-    auto& displayLightTc = entities["displayLight"].GetComponent<Wave::TransformComponent>();
-    Wave::TransformSystem::SetPosition(displayLightTc, glm::vec3(3.5f * std::sin(sceneTime * 0.5f), 1.5f, 1.2f));
-
-    auto& flashLightTc = entities["flashlight"].GetComponent<Wave::TransformComponent>();
-    Wave::TransformSystem::Rotate(flashLightTc, 60.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
+    // Dynamic Model Loading
+    if (input.keyWentDown(GLFW_KEY_L)) {
+        LoadModelFromConsole(coreShaderHandle);
+    }
 
     scene.Update();
 }
