@@ -1,5 +1,4 @@
-#include "Core/Application.h"
-#include "PlayState.h"
+#include "WaveEngine.h"
 
 #include <memory>
 
@@ -15,11 +14,9 @@ int main() {
 #endif
 
     Application app;
-    if (!app.Initialize()) {
-        return 1;
-    }
+    if (!app.Initialize()) return 1;
 
-    app.PushState(std::make_unique<PlayState>(&app));
+    Wave::ConfigureApplication(app);
     app.Run();
 
     return 0;

@@ -83,6 +83,7 @@
     <ClCompile Include="src\ECS\Systems\LightSystem.cpp" />
     <ClCompile Include="src\ECS\Systems\RenderSystem.cpp" />
     <ClCompile Include="src\ECS\Systems\TransformSystem.cpp" />
+    <ClCompile Include="src\EntryPoint.cpp" />
     <ClCompile Include="src\Graphics\Buffer.cpp" />
     <ClCompile Include="src\Graphics\Shader.cpp" />
     <ClCompile Include="src\Graphics\VertexArray.cpp" />
@@ -96,6 +97,7 @@
     <ClInclude Include="include\Core\GlfwRuntime.h" />
     <ClInclude Include="include\Core\Input.h" />
     <ClInclude Include="include\Core\State.h" />
+    <ClInclude Include="include\WaveEngine.h" />
     <ClInclude Include="include\Core\Window.h" />
     <ClInclude Include="include\ECS\Components\CameraComponent.h" />
     <ClInclude Include="include\ECS\Components\LightComponents.h" />
