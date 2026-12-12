@@ -38,23 +38,27 @@ bool Application::Initialize() {
     return true;
 }
 
-// --- State Management ---
-void Application::PushState(std::unique_ptr<State> state) {
-    state->Initialize();
-    states.push_back(std::move(state));
+// --- Layer Management ---
+void Application::PushLayer(std::unique_ptr<Layer> layer) {
+    layer->Initialize();
+    layers.push_back(std::move(layer));
 }
 
-void Application::PopState() {
-    if (!states.empty()) {
-        states.pop_back();
+void Application::PopLayer() {
+    if (!layers.empty()) {
+        layers.pop_back();
     }
 }
 
 // --- Internal Engine Logic ---
 void Application::Update(float dt) {
-    // Top State gets Updated
-    if (!states.empty()) {
-        states.back()->Update(dt);
+
+    // Render all layers till updates get blocked
+    for (int i = (int)layers.size() - 1; i >= 0; i--) {
+        layers[i]->Update(dt);
+        if (layers[i]->blocksUpdatesBelow()) {
+            break;
+        }
     }
 }
 
@@ -64,22 +68,22 @@ void Application::Render() {
     glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // Render all states from highest opaque state to top
+    // Render all layers from highest opaque layer to top
     int startIndex = 0;
-    for (int i = (int)states.size() - 1; i >= 0; i--) {
-        if (states[i]->isOpaque()) {
+    for (int i = (int)layers.size() - 1; i >= 0; i--) {
+        if (layers[i]->blocksRenderingBelow()) {
             startIndex = i;
             break;
         }
     }
-    for (int i = startIndex; i < states.size(); i++) states[i]->Render();
+    for (int i = startIndex; i < layers.size(); i++) layers[i]->Render();
 }
 
 
 // --- Main Engine Loop ---
 void Application::Run() {
     lastFrameTime = glfwGetTime();
-    while (!window->shouldClose() && !states.empty()) {
+    while (!window->shouldClose() && !layers.empty()) {
         glfwRuntime.PollEvents();
 
         // 1. Calculate Delta Time 
@@ -111,8 +115,8 @@ void Application::Run() {
 
 // --- Memory Cleanup ---
 void Application::Shutdown() {
-    // Destroy all states
-    states.clear(); 
+    // Destroy all layers
+    layers.clear();
 }
 
 } // namespace Wave

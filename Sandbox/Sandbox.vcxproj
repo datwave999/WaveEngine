@@ -98,13 +98,13 @@
     </ProjectReference>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="include\PauseState.h" />
-    <ClInclude Include="include\PlayState.h" />
+    <ClInclude Include="include\PauseLayer.h" />
+    <ClInclude Include="include\PlayLayer.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="src\Sandbox.cpp" />
-    <ClCompile Include="src\PauseState.cpp" />
-    <ClCompile Include="src\PlayState.cpp" />
+    <ClCompile Include="src\PauseLayer.cpp" />
+    <ClCompile Include="src\PlayLayer.cpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

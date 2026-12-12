@@ -3,7 +3,7 @@
 #include <vector>
 #include <memory>
 #include "Resources/AssetManager.h"
-#include "Core/State.h"
+#include "Core/Layer.h"
 #include "Core/GlfwRuntime.h"
 
 namespace Wave {
@@ -21,11 +21,11 @@ public:
     void Run();
     void Shutdown();
 
-    // --- State Management ---
-    void PushState(std::unique_ptr<State> state);
-    void PopState();
+    // --- Layer Management ---
+    void PushLayer(std::unique_ptr<Layer> layer);
+    void PopLayer();
 
-    // --- Accessors for States ---
+    // --- Accessors for Layers ---
     Window* GetWindow() const { return window.get(); }
     AssetManager& GetAssets() { return assets; }
 
@@ -44,8 +44,8 @@ private:
     std::unique_ptr<Window> window;
     AssetManager assets;
 
-    // --- State Stack ---
-    std::vector<std::unique_ptr<State>> states;
+    // --- Layer Stack ---
+    std::vector<std::unique_ptr<Layer>> layers;
 };
 
 } // namespace Wave

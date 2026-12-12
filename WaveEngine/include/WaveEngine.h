@@ -3,7 +3,7 @@
 // Application lifecycle, window, and input
 #include "Core/Application.h"
 #include "Core/Input.h"
-#include "Core/State.h"
+#include "Core/Layer.h"
 #include "Core/Window.h"
 
 // Scenes, entities, and components
@@ -22,6 +22,6 @@
 #include "Resources/StandardMeshes.h"
 
 namespace Wave {
-    // The client implements this to register its initial state after engine initialization.
+    // The client implements this to register its initial layer after engine initialization.
     void ConfigureApplication(Application& app);
 }

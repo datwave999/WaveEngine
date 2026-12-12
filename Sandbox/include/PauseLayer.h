@@ -4,15 +4,17 @@
 
 #include <cstdint>
 
-class PauseState : public Wave::State {
+class PauseLayer : public Wave::Layer {
 public:
-    PauseState(Wave::Application* app);
-    ~PauseState() override;
+    PauseLayer(Wave::Application* app);
+    ~PauseLayer() override;
 
     void Initialize() override;
     void Update(float dt) override;
     void Render() override;
-    bool isOpaque() const override { return false; }
+
+    bool blocksRenderingBelow() const override { return false; }
+    bool blocksUpdatesBelow() const override { return true; }
 
 private:
     uint32_t overlayShaderHandle;

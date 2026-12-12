@@ -71,7 +71,7 @@
     <ClInclude Include="include\Core\Input.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="include\Core\State.h">
+    <ClInclude Include="include\Core\Layer.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="include\Core\Window.h">

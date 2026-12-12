@@ -1,16 +1,16 @@
-#include "PlayState.h"
-#include "PauseState.h" // To push onto stack when we pause
+#include "PlayLayer.h"
+#include "PauseLayer.h" // To push onto stack when we pause
 
 #include <algorithm>
 #include <cmath>
 #include <iostream>
 #include <memory>
 
-PlayState::PlayState(Wave::Application* app) : Wave::State(app), scene(app) {}
+PlayLayer::PlayLayer(Wave::Application* app) : Wave::Layer(app), scene(app) {}
 
-PlayState::~PlayState() {}
+PlayLayer::~PlayLayer() {}
 
-void PlayState::Initialize() {
+void PlayLayer::Initialize() {
     // 1. Setup Input & Camera
     app->GetWindow()->SetCursorCaptured(true);
 
@@ -145,12 +145,12 @@ void PlayState::Initialize() {
     sceneTime = 0.0f;
 }
 
-void PlayState::Update(float dt) {
+void PlayLayer::Update(float dt) {
     const Wave::Input& input = app->GetWindow()->GetInput();
 
     // --- PAUSE LOGIC ---
     if (input.keyWentDown(GLFW_KEY_ESCAPE)) {
-        app->PushState(std::make_unique<PauseState>(app));
+        app->PushLayer(std::make_unique<PauseLayer>(app));
         return; 
     }
 
@@ -172,11 +172,11 @@ void PlayState::Update(float dt) {
     scene.Update();
 }
 
-void PlayState::Render() {
+void PlayLayer::Render() {
     scene.Render();
 }
 
-void PlayState::UpdateFlyCamera(float dt) {
+void PlayLayer::UpdateFlyCamera(float dt) {
     const Wave::Input& input = app->GetWindow()->GetInput();
 
     auto& transform = camera.GetComponent<Wave::TransformComponent>();
@@ -217,7 +217,7 @@ void PlayState::UpdateFlyCamera(float dt) {
     lens.verticalFov = std::clamp(lens.verticalFov - static_cast<float>(input.getScrollDY()) * 2.0f, 1.0f, 110.0f);
 }
 
-void PlayState::LoadModelFromConsole(uint32_t shaderHandle)
+void PlayLayer::LoadModelFromConsole(uint32_t shaderHandle)
 {
     // Input key, location and flipUVs to spawn new model
     std::string key;

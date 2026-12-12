@@ -6,16 +6,17 @@
 #include <unordered_map>
 #include <string>
 
-class PlayState : public Wave::State {
+class PlayLayer : public Wave::Layer {
 public:
-    PlayState(Wave::Application* app);
-    ~PlayState() override;
+    PlayLayer(Wave::Application* app);
+    ~PlayLayer() override;
 
-    // State Interface Overrides
+    // Layer Interface Overrides
     void Initialize() override;
     void Update(float dt) override;
     void Render() override;
-    bool isOpaque() const override { return true; }
+    bool blocksRenderingBelow() const override { return true; }
+    bool blocksUpdatesBelow() const override { return false; }
 
 private:
     // ECS

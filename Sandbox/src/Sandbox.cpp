@@ -1,7 +1,7 @@
 #include "WaveEngine.h"
-#include "PlayState.h"
+#include "PlayLayer.h"
 
 void Wave::ConfigureApplication(Wave::Application& app)
 {
-	app.PushState(std::make_unique<PlayState>(&app));
+	app.PushLayer(std::make_unique<PlayLayer>(&app));
 }

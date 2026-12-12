@@ -3,7 +3,7 @@
 A custom 3D rendering and game engine project built with **C++20**, **OpenGL**, and **EnTT**.
 The project is under active development.
 
-WaveEngine builds as a static library. Sandbox links it into a demo application and supplies the play/pause states, fly-camera controls, shaders, and demo assets.
+WaveEngine builds as a static library. Sandbox links it into a demo application and supplies the play/pause layers, fly-camera controls, shaders, and demo assets.
 
 ## Showcase 
 
@@ -15,14 +15,14 @@ WaveEngine builds as a static library. Sandbox links it into a demo application 
 
 ## Implemented Features
 
-- **Application states:** a play/pause state stack. Pausing stops updates and draws a transparent overlay over the scene.
+- **Application layers:** a play/pause layer stack. Pausing stops updates and draws a transparent overlay over the scene.
 - **Camera and input:** a free-flying camera with keyboard movement, mouse look, scroll-controlled field of view, and support for window resizing.
 - **GPU data:** uniform buffers for camera, light, and material data, plus cached shader uniform locations.
 - **Meshes:** indexed meshes with position, normal, and UV data. Cubes, spheres, and planes can be generated procedurally.
 - **Textures and materials:** image loading through stb_image, solid-color textures, and materials with diffuse/specular maps, shininess, and specular intensity.
 - **Models:** a model groups meshes with their materials, so one object can contain several meshes with different materials. Assimp imports static models and their diffuse/specular textures.
 - **Dynamic model loading:** press L while playing to enter a cache key, model path, and UV-flip flag in the console, then spawn the model in front of the camera.
-- **Shared assets:** shaders, textures, materials, meshes, and models are cached in the AssetManager and accessed through handles. Entities and states can reuse the same assets.
+- **Shared assets:** shaders, textures, materials, meshes, and models are cached in the AssetManager and accessed through handles. Entities and layers can reuse the same assets.
 - **ECS:** each scene owns an EnTT registry and runs systems for transforms, cameras, lights, and rendering.
 - **Lighting:** Blinn-Phong lighting with one directional light, up to 16 point lights, and 8 spotlights. Point lights and spotlights are selected by distance to the camera.
 - **Render submission:** a reusable draw queue sorted by shader and material to reduce repeated bindings. Meshes are drawn with indexed draw calls and depth testing.
@@ -97,7 +97,7 @@ The model will spawn **in front of the camera** using the core lighting shader.
 
 ## Architecture Tree
 
-Sandbox's `main.cpp` initializes `Application`, pushes `PlayState`, and runs the engine loop. `Application` owns the window, shared `AssetManager`, and state stack. `PlayState` owns a `Scene`, creates the demo entities, and selects one as the active camera. Entities reference shared resources through asset handles.
+Sandbox's `main.cpp` initializes `Application`, pushes `PlayLayer`, and runs the engine loop. `Application` owns the window, shared `AssetManager`, and layer stack. `PlayLayer` owns a `Scene`, creates the demo entities, and selects one as the active camera. Entities reference shared resources through asset handles.
 
 ```mermaid
 flowchart TD
@@ -105,9 +105,9 @@ flowchart TD
     App --> Window["Window / OpenGL context"]
     Window --> Input["Keyboard and mouse input"]
     App --> Assets["AssetManager / shared resources"]
-    App --> States["State stack"]
-    States --> Play["PlayState"]
-    States --> Pause["PauseState / overlay"]
+    App --> Layers["Layer stack"]
+    Layers --> Play["PlayLayer"]
+    Layers --> Pause["PauseLayer / overlay"]
     Play --> Scene["Scene"]
     Scene --> Registry["EnTT registry / camera entity"]
     Scene --> Camera["CameraSystem"]
@@ -118,7 +118,7 @@ flowchart TD
     Renderer --> GPU["OpenGL draw submission"]
 ```
 
-Each active play frame applies camera controls and animates the demo objects. `Scene::Update()` rebuilds dirty transforms, prepares the camera matrices, and gathers lights. `Scene::Render()` uploads the camera and light buffers, then the renderer sorts and submits indexed draws. Only the top state updates. The pause overlay draws over the last prepared play scene.
+Each active play frame applies camera controls and animates the demo objects. `Scene::Update()` rebuilds dirty transforms, prepares the camera matrices, and gathers lights. `Scene::Render()` uploads the camera and light buffers, then the renderer sorts and submits indexed draws. Only the top layer updates. The pause overlay draws over the last prepared play scene.
 
 GPU resources are released before the window destroys the OpenGL context. See the architecture guide for the complete frame order and ownership rules.
 
@@ -128,7 +128,7 @@ Read the guides in this order for a walkthrough of the engine.
 
 | Guide | Covers |
 | --- | --- |
-| [1. Architecture](docs/1.Architecture.md) | Application lifecycle, window/input, camera, state stack, dynamic model loading, frame order, and resource ownership. |
+| [1. Architecture](docs/1.Architecture.md) | Application lifecycle, window/input, camera, layer stack, dynamic model loading, frame order, and resource ownership. |
 | [2. Graphics Pipeline](docs/2.GraphicsPipeline.md) | Render commands, vertex data, UBO layouts, shaders, lighting, and graphics wrappers. |
 | [3. Resources](docs/3.Resources.md) | Asset handles, caching, procedural geometry, Assimp importing, and asset usage examples. |
 | [4. ECS Guide](docs/4.ECS_Guide.md) | Entities, components, systems, views, scene setup, and adding new behavior. |
@@ -146,8 +146,8 @@ WaveEngine/                       Static engine library
 └── src/                          Engine implementation
 Sandbox/                          Demo application
 ├── assets/                       Shaders, textures, and models
-├── include/                      PlayState and PauseState headers
-├── src/                          main.cpp, PlayState, and PauseState
+├── include/                      PlayLayer and PauseLayer headers
+├── src/                          main.cpp, PlayLayer, and PauseLayer
 └── assimp-vc145-mt.dll             Assimp runtime DLL
 bin/                              Generated build outputs
 ```

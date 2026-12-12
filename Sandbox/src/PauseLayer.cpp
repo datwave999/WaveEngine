@@ -1,13 +1,13 @@
-#include "PauseState.h"
+#include "PauseLayer.h"
 
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
-PauseState::PauseState(Wave::Application* app) : Wave::State(app) {}
+PauseLayer::PauseLayer(Wave::Application* app) : Wave::Layer(app) {}
 
-PauseState::~PauseState() {}
+PauseLayer::~PauseLayer() {}
 
-void PauseState::Initialize() {
+void PauseLayer::Initialize() {
     // 1. Free the mouse cursor
     app->GetWindow()->SetCursorCaptured(false);
 
@@ -18,18 +18,18 @@ void PauseState::Initialize() {
     overlayMeshHandle = assets.CreateMesh("overlayMesh", Wave::StandardMeshes::CreateOverlay());
 }
 
-void PauseState::Update(float dt) {
+void PauseLayer::Update(float dt) {
     Wave::Window* window = app->GetWindow();
 
     // Unpause logic
     if (window->GetInput().keyWentDown(GLFW_KEY_ESCAPE)) {
         window->SetCursorCaptured(true);
-        app->PopState();
+        app->PopLayer();
     }
 }
 
-void PauseState::Render() {
-    // 1. Setup OpenGL state for 2D UI rendering
+void PauseLayer::Render() {
+    // 1. Setup OpenGL layer for 2D UI rendering
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDisable(GL_DEPTH_TEST);
@@ -48,7 +48,7 @@ void PauseState::Render() {
         shader->disableShader();
     }
 
-    // 3. Restore OpenGL state 
+    // 3. Restore OpenGL layer 
     glEnable(GL_DEPTH_TEST);
     glDisable(GL_BLEND);
 }
