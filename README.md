@@ -97,11 +97,11 @@ The model will spawn **in front of the camera** using the core lighting shader.
 
 ## Architecture Tree
 
-Sandbox's `main.cpp` initializes `Application`, pushes `PlayLayer`, and runs the engine loop. `Application` owns the window, shared `AssetManager`, and layer stack. `PlayLayer` owns a `Scene`, creates the demo entities, and selects one as the active camera. Entities reference shared resources through asset handles.
+The engine's `EntryPoint.cpp` initializes `Application`, calls Sandbox's `ConfigureApplication(app)` to queue `PlayLayer`, then runs the engine loop. `Application` owns the window, shared `AssetManager`, and layer stack. `PlayLayer` owns a `Scene`, creates the demo entities, and selects one as the active camera. Entities reference shared resources through asset handles.
 
 ```mermaid
 flowchart TD
-    Main["Sandbox/src/main.cpp"] --> App["Application"]
+    Main["WaveEngine/src/EntryPoint.cpp"] --> App["Application"]
     App --> Window["Window / OpenGL context"]
     Window --> Input["Keyboard and mouse input"]
     App --> Assets["AssetManager / shared resources"]
@@ -118,7 +118,9 @@ flowchart TD
     Renderer --> GPU["OpenGL draw submission"]
 ```
 
-Each active play frame applies camera controls and animates the demo objects. `Scene::Update()` rebuilds dirty transforms, prepares the camera matrices, and gathers lights. `Scene::Render()` uploads the camera and light buffers, then the renderer sorts and submits indexed draws. Only the top layer updates. The pause overlay draws over the last prepared play scene.
+Layers update from top to bottom until one blocks updates below it. `Application` applies queued pushes and removals after updates, then draws the visible layers from bottom to top. The pause overlay blocks gameplay updates and draws over the last prepared scene.
+
+Each active play frame applies camera controls and animates the demo objects. Gameplay can pass an entity directly to a `TransformSystem` helper. `Scene::Update()` rebuilds dirty transforms, prepares the camera matrices, and gathers lights. `Scene::Render()` uploads the camera and light buffers, then the renderer sorts and submits indexed draws.
 
 GPU resources are released before the window destroys the OpenGL context. See the architecture guide for the complete frame order and ownership rules.
 
@@ -147,7 +149,7 @@ WaveEngine/                       Static engine library
 Sandbox/                          Demo application
 ├── assets/                       Shaders, textures, and models
 ├── include/                      PlayLayer and PauseLayer headers
-├── src/                          main.cpp, PlayLayer, and PauseLayer
+├── src/                          Sandbox.cpp, PlayLayer, and PauseLayer
 └── assimp-vc145-mt.dll             Assimp runtime DLL
 bin/                              Generated build outputs
 ```
