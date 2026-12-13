@@ -1,10 +1,13 @@
 #pragma once
 
+#include <bitset>
+
 #include "Core/InputCodes.h"
 
 namespace Wave {
 
 class Input {
+	friend class Application;
 	friend class Window;
 
 public:
@@ -36,7 +39,30 @@ public:
 	double getScrollDX() const;
 	double getScrollDY() const;
 
+	// Consumption applies to lower layers after the current update returns.
+	void Consume(KeyCode key);
+	void Consume(MouseButtonCode button);
+	void ConsumeKeyboard();
+	void ConsumeMouseButtons();
+	void ConsumeMouseMovement();
+	void ConsumeScroll();
+	void ConsumeMouse();
+	void ConsumeAll();
+
 private:
+
+	struct InputMask {
+		std::bitset<Key::Count> keys;
+		std::bitset<MouseButton::Count> mouseButtons;
+		bool mouseMovement = false;
+		bool scroll = false;
+	};
+
+	InputMask blocked{};
+	InputMask pending{};
+	void UpdateConsumption();
+	bool IsAvailable(KeyCode key) const;
+	bool IsAvailable(MouseButtonCode button) const;
 
 	struct ButtonState {
 		bool held = false;

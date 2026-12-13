@@ -66,9 +66,10 @@ void Application::ManageLayers() {
 // --- Internal Engine Logic ---
 void Application::Update(float dt) {
 
-    // Render all layers till updates get blocked
+    // Updates all layers till updates get blocked
     for (int i = (int)layers.size() - 1; i >= 0; i--) {
         layers[i]->Update(dt);
+        window->GetInput().UpdateConsumption();
         if (layers[i]->blocksUpdatesBelow()) {
             break;
         }
@@ -126,7 +127,7 @@ void Application::Run() {
         Render();
 
         // 4. End of Frame Tasks
-        window->EndInputFrame();
+        window->GetInput().EndFrame();
         window->swapBuffers();  
     }
 }

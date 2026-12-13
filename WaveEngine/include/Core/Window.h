@@ -6,8 +6,7 @@
 
 namespace Wave {
 
-class Window
-{
+class Window {
 public:
 	Window(int widthInt, int heightInt, const char* title);
 	~Window();
@@ -17,12 +16,11 @@ public:
 
 	bool shouldClose();
 	void swapBuffers();
-	void EndInputFrame();
 
 	// ==== Getters ====
 	int getWidth() const;
 	int getHeight() const;
-	const Input& GetInput() const { return input; }
+	Input& GetInput() { return input; }
 
 	// ==== Setters ====
 	void setWindowTitle(const char* newTitle);

@@ -1,7 +1,5 @@
 #include "PauseLayer.h"
 
-#include <glad/glad.h>
-
 PauseLayer::PauseLayer(Wave::Application* app) : Wave::Layer(app) {}
 
 PauseLayer::~PauseLayer() {}
@@ -19,12 +17,14 @@ void PauseLayer::Initialize() {
 
 void PauseLayer::Update(float dt) {
     Wave::Window* window = app->GetWindow();
+    Wave::Input& input = window->GetInput();
 
-    // Unpause logic
-    if (window->GetInput().keyWentDown(Wave::Key::Escape)) {
+    if (input.keyWentDown(Wave::Key::Escape)) {
         window->SetCursorCaptured(true);
         app->RemoveLayer(selfID);
     }
+
+    input.ConsumeAll();
 }
 
 void PauseLayer::Render() {

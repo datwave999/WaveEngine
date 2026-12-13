@@ -57,10 +57,6 @@ void Window::swapBuffers() {
 	glfwSwapBuffers(glfwWindow);
 }
 
-void Window::EndInputFrame() {
-	input.EndFrame();
-}
-
 int Window::getWidth() const {
 	return width;
 }

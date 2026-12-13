@@ -146,12 +146,13 @@ void PlayLayer::Initialize() {
 }
 
 void PlayLayer::Update(float dt) {
-    const Wave::Input& input = app->GetWindow()->GetInput();
+    Wave::Input& input = app->GetWindow()->GetInput();
 
     // --- PAUSE LOGIC ---
     if (input.keyWentDown(Wave::Key::Escape)) {
+        input.Consume(Wave::Key::Escape);
         app->PushLayer<PauseLayer>();
-        return; 
+        return;
     }
 
     UpdateFlyCamera(dt);
@@ -166,6 +167,7 @@ void PlayLayer::Update(float dt) {
 
     // Dynamic Model Loading
     if (input.keyWentDown(Wave::Key::L)) {
+        input.Consume(Wave::Key::L);
         LoadModelFromConsole(coreShaderHandle);
     }
 
