@@ -17,7 +17,6 @@ public:
 
 	bool shouldClose();
 	void swapBuffers();
-	void processInput();
 	void EndInputFrame();
 
 	// ==== Getters ====

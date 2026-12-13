@@ -1,7 +1,6 @@
 #include "PauseLayer.h"
 
 #include <glad/glad.h>
-#include <GLFW/glfw3.h>
 
 PauseLayer::PauseLayer(Wave::Application* app) : Wave::Layer(app) {}
 
@@ -22,7 +21,7 @@ void PauseLayer::Update(float dt) {
     Wave::Window* window = app->GetWindow();
 
     // Unpause logic
-    if (window->GetInput().keyWentDown(GLFW_KEY_ESCAPE)) {
+    if (window->GetInput().keyWentDown(Wave::Key::Escape)) {
         window->SetCursorCaptured(true);
         app->RemoveLayer(selfID);
     }

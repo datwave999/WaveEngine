@@ -27,12 +27,12 @@ void Input::ResetMouseMovement() {
 	firstMouse = true;
 }
 
-void Input::UpdateButtonState(ButtonState& state, int action) {
-	if (action == GLFW_PRESS && !state.held) {
+void Input::UpdateButtonState(ButtonState& state, bool pressed) {
+	if (pressed && !state.held) {
 		state.held = true;
 		state.pressed = true;
 	}
-	else if (action == GLFW_RELEASE && state.held) {
+	else if (!pressed && state.held) {
 		state.held = false;
 		state.released = true;
 	}
@@ -42,27 +42,22 @@ void Input::UpdateButtonState(ButtonState& state, int action) {
 KEYBOARD
 */
 
-
-// Key state callback
-void Input::keyCallback(GLFWwindow*, int key, int, int action, int) {
-	if (key < 0 || key >= KEY_COUNT) return;
-	UpdateButtonState(keys[key], action);
+void Input::OnKey(KeyCode key, bool pressed) {
+	if (key < 0 || key >= Key::Count) return;
+	UpdateButtonState(keys[key], pressed);
 }
 
 // accessors
-bool Input::keyHeld(int key) const {
-	if (key < 0 || key >= KEY_COUNT) return false;
-	return keys[key].held;
+bool Input::keyHeld(KeyCode key) const {
+	return key >= 0 && key < Key::Count && keys[key].held;
 }
 
-bool Input::keyWentUp(int key) const {
-	if (key < 0 || key >= KEY_COUNT) return false;
-	return keys[key].released;
+bool Input::keyWentUp(KeyCode key) const {
+	return key >= 0 && key < Key::Count && keys[key].released;
 }
 
-bool Input::keyWentDown(int key) const {
-	if (key < 0 || key >= KEY_COUNT) return false;
-	return keys[key].pressed;
+bool Input::keyWentDown(KeyCode key) const {
+	return key >= 0 && key < Key::Count && keys[key].pressed;
 }
 
 
@@ -70,9 +65,9 @@ bool Input::keyWentDown(int key) const {
 MOUSE
 */
 
-void Input::cursorPosCallback(GLFWwindow*, double _x, double _y) {
-	x = _x;
-	y = _y;
+void Input::OnCursorPosition(double cursorX, double cursorY) {
+	x = cursorX;
+	y = cursorY;
 
 	if (firstMouse) {
 		lastX = x;
@@ -81,17 +76,17 @@ void Input::cursorPosCallback(GLFWwindow*, double _x, double _y) {
 	}
 
 	dx += x - lastX;
-	dy += lastY - y; // invertex as topleft is 0,0
+	dy += lastY - y; // Invert Y so upward movement is positive.
 	lastX = x;
 	lastY = y;
 }
 
-void Input::mouseButtonCallback(GLFWwindow*, int mouseButton, int action, int) {
-	if (mouseButton < 0 || mouseButton >= MOUSE_BUTTON_COUNT) return;
-	UpdateButtonState(mouseButtons[mouseButton], action);
+void Input::OnMouseButton(MouseButtonCode mouseButton, bool pressed) {
+	if (mouseButton >= MouseButton::Count) return;
+	UpdateButtonState(mouseButtons[mouseButton], pressed);
 }
 
-void Input::mouseWheelCallback(GLFWwindow*, double xOffset, double yOffset) {
+void Input::OnMouseWheel(double xOffset, double yOffset) {
 	scrollDX += xOffset;
 	scrollDY += yOffset;
 }
@@ -119,19 +114,16 @@ double Input::getScrollDY() const {
 	return scrollDY;
 }
 
-bool Input::mouseButtonHeld(int mouseButton) const {
-	if (mouseButton < 0 || mouseButton >= MOUSE_BUTTON_COUNT) return false;
-	return mouseButtons[mouseButton].held;
+bool Input::mouseButtonHeld(MouseButtonCode button) const {
+	return button < MouseButton::Count && mouseButtons[button].held;
 }
 
-bool Input::mouseButtonWentUp(int mouseButton) const {
-	if (mouseButton < 0 || mouseButton >= MOUSE_BUTTON_COUNT) return false;
-	return mouseButtons[mouseButton].released;
+bool Input::mouseButtonWentUp(MouseButtonCode button) const {
+	return button < MouseButton::Count && mouseButtons[button].released;
 }
 
-bool Input::mouseButtonWentDown(int mouseButton) const {
-	if (mouseButton < 0 || mouseButton >= MOUSE_BUTTON_COUNT) return false;
-	return mouseButtons[mouseButton].pressed;
+bool Input::mouseButtonWentDown(MouseButtonCode button) const {
+	return button < MouseButton::Count && mouseButtons[button].pressed;
 }
 
 } // namespace Wave

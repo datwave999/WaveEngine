@@ -149,7 +149,7 @@ void PlayLayer::Update(float dt) {
     const Wave::Input& input = app->GetWindow()->GetInput();
 
     // --- PAUSE LOGIC ---
-    if (input.keyWentDown(GLFW_KEY_ESCAPE)) {
+    if (input.keyWentDown(Wave::Key::Escape)) {
         app->PushLayer<PauseLayer>();
         return; 
     }
@@ -165,7 +165,7 @@ void PlayLayer::Update(float dt) {
     Wave::TransformSystem::Rotate(entities["flashlight"], 60.0f * dt, glm::vec3(0.0f, 1.0f, 0.0f));
 
     // Dynamic Model Loading
-    if (input.keyWentDown(GLFW_KEY_L)) {
+    if (input.keyWentDown(Wave::Key::L)) {
         LoadModelFromConsole(coreShaderHandle);
     }
 
@@ -187,17 +187,17 @@ void PlayLayer::UpdateFlyCamera(float dt) {
     const glm::vec3 worldUp(0.0f, 1.0f, 0.0f);
 
     // Keyboard movement
-    const float speedMultiplier = input.keyHeld(GLFW_KEY_LEFT_SHIFT) ? 3.0f : 1.0f;
+    const float speedMultiplier = input.keyHeld(Wave::Key::LeftShift) ? 3.0f : 1.0f;
     const float distance = movementSpeed * speedMultiplier * dt;
     const glm::vec3 forward = Wave::TransformSystem::GetForward(transform);
     const glm::vec3 right = Wave::TransformSystem::GetRight(transform);
 
-    if (input.keyHeld(GLFW_KEY_W)) Wave::TransformSystem::Translate(transform, forward * distance);
-    if (input.keyHeld(GLFW_KEY_S)) Wave::TransformSystem::Translate(transform, -forward * distance);
-    if (input.keyHeld(GLFW_KEY_A)) Wave::TransformSystem::Translate(transform, -right * distance);
-    if (input.keyHeld(GLFW_KEY_D)) Wave::TransformSystem::Translate(transform, right * distance);
-    if (input.keyHeld(GLFW_KEY_SPACE)) Wave::TransformSystem::Translate(transform, worldUp * distance);
-    if (input.keyHeld(GLFW_KEY_LEFT_CONTROL)) Wave::TransformSystem::Translate(transform, -worldUp * distance);
+    if (input.keyHeld(Wave::Key::W)) Wave::TransformSystem::Translate(transform, forward * distance);
+    if (input.keyHeld(Wave::Key::S)) Wave::TransformSystem::Translate(transform, -forward * distance);
+    if (input.keyHeld(Wave::Key::A)) Wave::TransformSystem::Translate(transform, -right * distance);
+    if (input.keyHeld(Wave::Key::D)) Wave::TransformSystem::Translate(transform, right * distance);
+    if (input.keyHeld(Wave::Key::Space)) Wave::TransformSystem::Translate(transform, worldUp * distance);
+    if (input.keyHeld(Wave::Key::LeftControl)) Wave::TransformSystem::Translate(transform, -worldUp * distance);
 
     // Mouse look: yaw about world up and pitch about the camera's local right axis.
     const double dx = input.getDX();

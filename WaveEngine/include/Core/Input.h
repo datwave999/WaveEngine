@@ -1,12 +1,12 @@
 #pragma once
 
-#include<glad/glad.h>
-#include<GLFW/glfw3.h>
+#include "Core/InputCodes.h"
 
 namespace Wave {
 
-class Input
-{
+class Input {
+	friend class Window;
+
 public:
 
 	Input();
@@ -15,21 +15,17 @@ public:
 	KEYBOARD
 	*/
 
-	// Key state callback
-	void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods);
-
-	// accessors
-	bool keyHeld(int key) const;
-	bool keyWentUp(int key) const;
-	bool keyWentDown(int key) const;
+	bool keyHeld(KeyCode key) const;
+	bool keyWentUp(KeyCode key) const;
+	bool keyWentDown(KeyCode key) const;
 
 	/*
 	MOUSE
 	*/
 
-	void cursorPosCallback(GLFWwindow* window, double _x, double _y);
-	void mouseButtonCallback(GLFWwindow* window, int mouseButton, int action, int mods);
-	void mouseWheelCallback(GLFWwindow* window, double xOffset, double yOffset);
+	bool mouseButtonHeld(MouseButtonCode button) const;
+	bool mouseButtonWentUp(MouseButtonCode button) const;
+	bool mouseButtonWentDown(MouseButtonCode button) const;
 
 	double getMouseX() const;
 	double getMouseY() const;
@@ -40,35 +36,28 @@ public:
 	double getScrollDX() const;
 	double getScrollDY() const;
 
-	bool mouseButtonHeld(int mouseButton) const;
-	bool mouseButtonWentUp(int mouseButton) const;
-	bool mouseButtonWentDown(int mouseButton) const;
-
-	//
-	void EndFrame();
-	void ResetMouseMovement();
-
 private:
-	// Key Counts
-	static constexpr int KEY_COUNT = GLFW_KEY_LAST + 1;
-	static constexpr int MOUSE_BUTTON_COUNT = GLFW_MOUSE_BUTTON_LAST + 1;
 
 	struct ButtonState {
 		bool held = false;
 		bool pressed = false;
 		bool released = false;
 	};
-	static void UpdateButtonState(ButtonState& state, int action);
+	static void UpdateButtonState(ButtonState& state, bool pressed);
 
 	/*
 	KEYBOARD
 	*/
+	void OnKey(KeyCode key, bool pressed);
 
-	ButtonState keys[KEY_COUNT]{};
+	ButtonState keys[Key::Count]{};
 
 	/*
 	MOUSE
 	*/
+	void OnCursorPosition(double x, double y);
+	void OnMouseButton(MouseButtonCode button, bool pressed);
+	void OnMouseWheel(double xOffset, double yOffset);
 
 	double x = 0.0;
 	double y = 0.0;
@@ -84,7 +73,11 @@ private:
 
 	bool firstMouse = true;
 
-	ButtonState mouseButtons[MOUSE_BUTTON_COUNT]{};
+	ButtonState mouseButtons[MouseButton::Count]{};
+
+	// Reset Functions
+	void EndFrame();
+	void ResetMouseMovement();
 };
 
 } // namespace Wave

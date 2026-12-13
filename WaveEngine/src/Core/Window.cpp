@@ -84,31 +84,35 @@ void Window::SetCursorCaptured(bool captured) {
 	input.ResetMouseMovement();
 }
 
-void Window::KeyCallback(GLFWwindow* handle, int key, int scancode, int action, int mods) {
-	auto* owner = static_cast<Window*>(glfwGetWindowUserPointer(handle));
-	if (owner != nullptr) {
-		owner->input.keyCallback(handle, key, scancode, action, mods);
+void Window::KeyCallback(GLFWwindow* handle, int key, int, int action, int) {
+	if (action != GLFW_PRESS && action != GLFW_RELEASE) return;
+
+	Window* myWindow = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+	if (myWindow != nullptr) {
+		myWindow->input.OnKey(static_cast<KeyCode>(key), action == GLFW_PRESS);
 	}
 }
 
-void Window::MouseButtonCallback(GLFWwindow* handle, int mouseButton, int action, int mods) {
-	auto* owner = static_cast<Window*>(glfwGetWindowUserPointer(handle));
-	if (owner != nullptr) {
-		owner->input.mouseButtonCallback(handle, mouseButton, action, mods);
+void Window::MouseButtonCallback(GLFWwindow* handle, int mouseButton, int action, int) {
+	if (action != GLFW_PRESS && action != GLFW_RELEASE) return;
+
+	Window* myWindow = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+	if (myWindow != nullptr) {
+		myWindow->input.OnMouseButton(static_cast<MouseButtonCode>(mouseButton), action == GLFW_PRESS);
 	}
 }
 
 void Window::CursorPosCallback(GLFWwindow* handle, double x, double y) {
-	auto* owner = static_cast<Window*>(glfwGetWindowUserPointer(handle));
-	if (owner != nullptr) {
-		owner->input.cursorPosCallback(handle, x, y);
+	Window* myWindow = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+	if (myWindow != nullptr) {
+		myWindow->input.OnCursorPosition(x, y);
 	}
 }
 
 void Window::MouseWheelCallback(GLFWwindow* handle, double xOffset, double yOffset) {
-	auto* owner = static_cast<Window*>(glfwGetWindowUserPointer(handle));
-	if (owner != nullptr) {
-		owner->input.mouseWheelCallback(handle, xOffset, yOffset);
+	Window* myWindow = static_cast<Window*>(glfwGetWindowUserPointer(handle));
+	if (myWindow != nullptr) {
+		myWindow->input.OnMouseWheel(xOffset, yOffset);
 	}
 }
 
