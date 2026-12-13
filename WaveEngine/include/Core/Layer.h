@@ -1,12 +1,18 @@
 #pragma once
 
+#include <cstdint>
+
 namespace Wave {
 
 class Application;
 
+using LayerID = std::uint64_t;
+
 class Layer {
+    friend class Application;
+
 public:
-    Layer(Application* application) : app(application) {}
+    explicit Layer(Application* application) : app(application) {}
     virtual ~Layer() = default;
 
     // Called once when the layer is added to the stack
@@ -20,12 +26,12 @@ public:
 
     // Stop rendering layers below an Opaque layer
     virtual bool blocksRenderingBelow() const { return false; }
-
     // Stop updating layers below 
     virtual bool blocksUpdatesBelow() const { return false; }
 
 protected:
     Application* app;
+    LayerID selfID = 0;
 };
 
 } // namespace Wave

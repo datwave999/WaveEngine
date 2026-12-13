@@ -39,14 +39,27 @@ bool Application::Initialize() {
 }
 
 // --- Layer Management ---
-void Application::PushLayer(std::unique_ptr<Layer> layer) {
-    layer->Initialize();
-    layers.push_back(std::move(layer));
-}
+void Application::ManageLayers() {
+    while (!layerChanges.empty()) {
+        LayerChange change = std::move(layerChanges.front());
+        layerChanges.pop_front();
 
-void Application::PopLayer() {
-    if (!layers.empty()) {
-        layers.pop_back();
+        switch (change.type) {
+        case LayerChange::Type::Push:
+            change.layer->selfID = change.id;
+            change.layer->Initialize();
+            layers.push_back(std::move(change.layer));
+            break;
+
+        case LayerChange::Type::Remove:
+            for (auto it = layers.begin(); it != layers.end(); ++it) {
+                if ((*it)->selfID == change.id) {
+                    layers.erase(it);
+                    break;
+                }
+            }
+            break;
+        }
     }
 }
 
@@ -60,6 +73,8 @@ void Application::Update(float dt) {
             break;
         }
     }
+
+    ManageLayers();
 }
 
 // --- Rendering Graphics ---
@@ -82,7 +97,10 @@ void Application::Render() {
 
 // --- Main Engine Loop ---
 void Application::Run() {
+
+    ManageLayers();
     lastFrameTime = glfwGetTime();
+
     while (!window->shouldClose() && !layers.empty()) {
         glfwRuntime.PollEvents();
 
@@ -115,6 +133,7 @@ void Application::Run() {
 
 // --- Memory Cleanup ---
 void Application::Shutdown() {
+    layerChanges.clear();
     // Destroy all layers
     layers.clear();
 }

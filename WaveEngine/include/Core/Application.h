@@ -2,6 +2,8 @@
 
 #include <vector>
 #include <memory>
+#include <deque>
+
 #include "Resources/AssetManager.h"
 #include "Core/Layer.h"
 #include "Core/GlfwRuntime.h"
@@ -22,8 +24,17 @@ public:
     void Shutdown();
 
     // --- Layer Management ---
-    void PushLayer(std::unique_ptr<Layer> layer);
-    void PopLayer();
+    template <typename LayerType>
+    LayerID PushLayer() {
+        layerChanges.push_back({ LayerChange::Type::Push, ++createLayerID, std::make_unique<LayerType>(this) });
+        return createLayerID;
+    }
+
+    void RemoveLayer(LayerID id) {
+        layerChanges.push_back({ LayerChange::Type::Remove, id, nullptr });
+    }
+
+    void ManageLayers();
 
     // --- Accessors for Layers ---
     Window* GetWindow() const { return window.get(); }
@@ -44,8 +55,18 @@ private:
     std::unique_ptr<Window> window;
     AssetManager assets;
 
-    // --- Layer Stack ---
+    // --- Layer Management ---
+    struct LayerChange {
+        enum class Type { Push, Remove };
+
+        Type type;
+        LayerID id;
+        std::unique_ptr<Layer> layer;
+    };
+
     std::vector<std::unique_ptr<Layer>> layers;
+    std::deque<LayerChange> layerChanges;
+    LayerID createLayerID = 0;
 };
 
 } // namespace Wave

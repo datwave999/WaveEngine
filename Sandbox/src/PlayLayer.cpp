@@ -150,7 +150,7 @@ void PlayLayer::Update(float dt) {
 
     // --- PAUSE LOGIC ---
     if (input.keyWentDown(GLFW_KEY_ESCAPE)) {
-        app->PushLayer(std::make_unique<PauseLayer>(app));
+        app->PushLayer<PauseLayer>();
         return; 
     }
 

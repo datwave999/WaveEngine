@@ -50,7 +50,7 @@ void Scene::SetDirectionalLight(glm::vec3 direction, glm::vec3 color, float diff
 void Scene::Update() {
     frameReady = false;
 
-    const Window* window = app ? app->GetWindow() : nullptr;
+    const Window* window = app->GetWindow();
     if (!window || !window->getNativeWindow()) return;
 
     transformSystem.UpdateScene(registry);
@@ -63,7 +63,7 @@ void Scene::Update() {
 void Scene::Render() {
     if (!frameReady) return;
 
-    const Window* window = app ? app->GetWindow() : nullptr;
+    const Window* window = app->GetWindow();
     if (!window || !window->getNativeWindow()) return;
 
     cameraSystem.UploadScene();

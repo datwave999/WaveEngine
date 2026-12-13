@@ -24,7 +24,7 @@ void PauseLayer::Update(float dt) {
     // Unpause logic
     if (window->GetInput().keyWentDown(GLFW_KEY_ESCAPE)) {
         window->SetCursorCaptured(true);
-        app->PopLayer();
+        app->RemoveLayer(selfID);
     }
 }
 
