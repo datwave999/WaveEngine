@@ -1,7 +1,5 @@
 #include "WaveEngine.h"
 
-#include <memory>
-
 #ifdef _DEBUG
 #define _CRTDBG_MAP_ALLOC
 #include <crtdbg.h>

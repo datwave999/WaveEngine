@@ -1,6 +1,7 @@
 #include "Core/Application.h"
 
 #include <iostream>
+#include <format>
 #include <STB/stb_image.h>  
 
 #include "Core/Window.h"
@@ -99,6 +100,7 @@ void Application::Render() {
 // --- Main Engine Loop ---
 void Application::Run() {
 
+    // Push first Layers and Set frame time before running
     ManageLayers();
     lastFrameTime = glfwGetTime();
 
@@ -107,23 +109,32 @@ void Application::Run() {
 
         // 1. Calculate Delta Time 
         double currentFrameTime = glfwGetTime();
-        float dt = static_cast<float>(currentFrameTime - lastFrameTime);
-        if (dt > 0.1) dt = 0.1f; // Cap at 100ms
+        double dt = currentFrameTime - lastFrameTime;
         lastFrameTime = currentFrameTime;
 
         // 2. FPS count
         fpsTimer += dt;
-        frameCount++;
+        ++frameCount;
+
+        if (dt > 0.1) dt = 0.1; // Cap at 100ms
 
         if (fpsTimer >= 1.0) {
-            std::string newTitle = "WaveEngine - FPS: " + std::to_string(frameCount);
+            double fps = frameCount / fpsTimer;
+            double frameTime = 1000.0 * fpsTimer / frameCount;
+
+            std::string newTitle = std::format(
+                "WaveEngine | FPS: {:.0f} | Frame Time: {:.2f} ms",
+                fps, frameTime
+            );
+
             window->setWindowTitle(newTitle.c_str());
-            fpsTimer -= 1.0;
+
+            fpsTimer = 0.0;
             frameCount = 0;
         }
 
         // 3. Execute Engine Phases
-        Update(dt);
+        Update(static_cast<float>(dt));
         Render();
 
         // 4. End of Frame Tasks

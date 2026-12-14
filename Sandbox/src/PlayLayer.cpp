@@ -4,7 +4,6 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
-#include <memory>
 
 PlayLayer::PlayLayer(Wave::Application* app) : Wave::Layer(app), scene(app) {}
 

@@ -3,6 +3,7 @@
 #include "Graphics/Buffer.h"
 #include "ECS/Components/LightComponents.h"
 #include <memory>
+#include <vector>
 
 namespace Wave {
 

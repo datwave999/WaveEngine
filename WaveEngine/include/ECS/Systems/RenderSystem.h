@@ -1,6 +1,7 @@
 #pragma once
 #include <entt/entt.hpp>
 #include "Resources/AssetManager.h"
+#include <vector>
 
 namespace Wave {
 

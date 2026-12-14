@@ -47,7 +47,7 @@ private:
 
     // --- Time & FPS ---
     int frameCount;
-    float fpsTimer;
+    double fpsTimer;
     double lastFrameTime;
 
     // --- Core Systems ---

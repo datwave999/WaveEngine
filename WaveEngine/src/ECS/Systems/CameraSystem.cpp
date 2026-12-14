@@ -4,7 +4,8 @@
 #include "ECS/Components/TransformComponent.h"
 #include "ECS/Entity.h"
 #include "Graphics/Buffer.h"
-#include <glm/gtc/matrix_transform.hpp>
+#include <glm/ext/matrix_clip_space.hpp>
+#include <glm/ext/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
 #include <cmath>
 
