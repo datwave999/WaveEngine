@@ -13,8 +13,12 @@ namespace Wave {
 
 class Shader {
 public:
-	Shader() = default;
 	Shader(const char* vertexShaderLocation, const char* fragmentShaderLocation, const char* geometryShaderLocation = nullptr);
+
+	// Prevent copying because shader owns OpenGL resource
+	Shader(const Shader&) = delete;
+	Shader& operator=(const Shader&) = delete;
+
 	void enableShader();
 	void disableShader();
 

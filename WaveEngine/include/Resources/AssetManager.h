@@ -22,6 +22,12 @@ public:
     AssetManager();
     ~AssetManager();
 
+    // Never copy or move the AssetManager, It is one per application.
+    AssetManager(const AssetManager&) = delete;
+    AssetManager& operator=(const AssetManager&) = delete;
+    AssetManager(AssetManager&&) = delete;
+    AssetManager& operator=(AssetManager&&) = delete;
+
     void Initialize();
 
     // Loaders (Return uint32_t handles to the flat vectors)

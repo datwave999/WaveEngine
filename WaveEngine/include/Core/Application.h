@@ -18,6 +18,12 @@ public:
     Application();
     ~Application();
 
+        // No copying or moving the Application
+    Application(const Application&) = delete;
+    Application& operator=(const Application&) = delete;
+    Application(Application&&) = delete;
+    Application& operator=(Application&&) = delete;
+
     // --- Core Lifecycle ---
     bool Initialize();
     void Run();

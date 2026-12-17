@@ -1,28 +1,27 @@
 #pragma once
 
 #include <glm/mat4x4.hpp>
-#include <memory>
+
+#include "Graphics/Buffer.h"
 
 namespace Wave {
 
-class Buffer;
 class Entity;
 
 class CameraSystem {
 public:
     CameraSystem();
-    ~CameraSystem();
 
     bool UpdateScene(Entity camera, int framebufferWidth, int framebufferHeight);
     void UploadScene();
 
 private:
     struct CameraMatrices {
-        glm::mat4 projection;
-        glm::mat4 view;
+        glm::mat4 projection{ 1.0f };
+        glm::mat4 view{ 1.0f };
     } matrices;
 
-    std::unique_ptr<Buffer> cameraUBO;
+    Buffer cameraUBO;
 };
 
 } // namespace Wave

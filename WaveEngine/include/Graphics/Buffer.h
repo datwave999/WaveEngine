@@ -10,6 +10,10 @@ public:
 	Buffer() = default;
 	Buffer(GLenum type, GLsizeiptr size, const void* data, GLenum drawType);
 
+	// Delete implicit copying since Buffer owns an OpenGL resource
+	Buffer(const Buffer&) = delete;
+	Buffer& operator=(const Buffer&) = delete;
+
 	void bind() const;
 	void unbind() const;
 

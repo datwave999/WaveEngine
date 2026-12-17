@@ -2,7 +2,6 @@
 #include <entt/entt.hpp>
 #include "Graphics/Buffer.h"
 #include "ECS/Components/LightComponents.h"
-#include <memory>
 #include <vector>
 
 namespace Wave {
@@ -16,7 +15,8 @@ public:
     void UploadScene();
 
 private:
-    std::unique_ptr<Buffer> lightUBO;
+    Buffer lightUBO;
+
     LightUBO uboData{};
     DirectionalLightComponent directionalLight{};
 

@@ -11,6 +11,9 @@ class VertexArray
 public:
 	VertexArray();
 
+	VertexArray(const VertexArray&) = delete;
+	VertexArray& operator=(const VertexArray&) = delete;
+
 	void addVertexBuffer(const Buffer& VBO, GLuint location, GLint size, GLenum type, GLsizei stride, int offset);
 	void setIndexBuffer(const Buffer& EBO);
 

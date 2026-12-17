@@ -22,7 +22,7 @@ public:
 
     explicit Scene(Application* app);
 
-    // Entity wrappers hold a pointer to this scene's registry.
+    // Entity wrappers hold a pointer to this scene's registry. No copies or moves.
     Scene(const Scene&) = delete;
     Scene& operator=(const Scene&) = delete;
     Scene(Scene&&) = delete;

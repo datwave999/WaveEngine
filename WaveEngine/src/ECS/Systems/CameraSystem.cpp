@@ -3,7 +3,6 @@
 #include "ECS/Components/CameraComponent.h"
 #include "ECS/Components/TransformComponent.h"
 #include "ECS/Entity.h"
-#include "Graphics/Buffer.h"
 #include <glm/ext/matrix_clip_space.hpp>
 #include <glm/ext/matrix_transform.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -11,8 +10,7 @@
 
 namespace Wave {
 
-CameraSystem::CameraSystem() = default;
-CameraSystem::~CameraSystem() = default;
+CameraSystem::CameraSystem() : cameraUBO(GL_UNIFORM_BUFFER, sizeof(CameraMatrices), nullptr, GL_DYNAMIC_DRAW) {}
 
 bool CameraSystem::UpdateScene(Entity camera, int framebufferWidth, int framebufferHeight) {
     if (!camera || framebufferWidth <= 0 || framebufferHeight <= 0) {
@@ -41,13 +39,9 @@ bool CameraSystem::UpdateScene(Entity camera, int framebufferWidth, int framebuf
 }
 
 void CameraSystem::UploadScene() {
-    if (!cameraUBO) {
-        cameraUBO = std::make_unique<Buffer>(GL_UNIFORM_BUFFER, sizeof(CameraMatrices), nullptr, GL_DYNAMIC_DRAW);
-    }
-
-    cameraUBO->updateData(0, sizeof(matrices), &matrices);
-    cameraUBO->bindBase(0);
-    cameraUBO->unbind();
+    cameraUBO.updateData(0, sizeof(matrices), &matrices);
+    cameraUBO.bindBase(0);
+    cameraUBO.unbind();
 }
 
 } // namespace Wave

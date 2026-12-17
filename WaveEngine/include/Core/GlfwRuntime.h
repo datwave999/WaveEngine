@@ -18,6 +18,8 @@ public:
 
     GlfwRuntime(const GlfwRuntime&) = delete;
     GlfwRuntime& operator=(const GlfwRuntime&) = delete;
+    GlfwRuntime(GlfwRuntime&&) = delete;
+    GlfwRuntime& operator=(GlfwRuntime&&) = delete;
 
     bool Initialize() {
         if (glfwInit() == GLFW_FALSE) {

@@ -15,6 +15,12 @@ public:
     explicit Layer(Application* application) : app(application) {}
     virtual ~Layer() = default;
 
+    // Block copying and moving for all derived Layers.
+    Layer(const Layer&) = delete;
+    Layer& operator=(const Layer&) = delete;
+    Layer(Layer&&) = delete;
+    Layer& operator=(Layer&&) = delete;
+
     // Called once when the layer is added to the stack
     virtual void Initialize() = 0;
 

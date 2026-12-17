@@ -4,7 +4,7 @@
 
 namespace Wave {
 
-LightSystem::LightSystem() {
+LightSystem::LightSystem() : lightUBO(GL_UNIFORM_BUFFER, sizeof(LightUBO), nullptr, GL_DYNAMIC_DRAW) {
     SetDirectionalLight(glm::vec3(0.0f, -1.0f, 0.0f), glm::vec3(0.0f), 0.0f, 0.0f);
 }
 
@@ -121,12 +121,9 @@ void LightSystem::UpdateScene(entt::registry& registry, glm::vec3 cameraPos)
 }
 
 void LightSystem::UploadScene() {
-    if (!lightUBO) {
-        lightUBO = std::make_unique<Buffer>(GL_UNIFORM_BUFFER, sizeof(LightUBO), nullptr, GL_DYNAMIC_DRAW);
-    }
-    lightUBO->updateData(0, sizeof(LightUBO), &uboData);
-    lightUBO->bindBase(1);
-    lightUBO->unbind();
+    lightUBO.updateData(0, sizeof(LightUBO), &uboData);
+    lightUBO.bindBase(1);
+    lightUBO.unbind();
 }
 
 } // namespace Wave
