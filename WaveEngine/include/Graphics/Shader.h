@@ -39,7 +39,7 @@ public:
 private:
 	GLuint shaderID = 0;
 
-	// Caching uniform locations
+	// Caching uniform locations (mutable lets const func modify the array)
 	mutable std::array<GLint, static_cast<size_t>(Uniform::NUM_UNIFORMS)> uniformLocationCache;
 
 	GLint GetUniformLocation(Uniform name) const;
